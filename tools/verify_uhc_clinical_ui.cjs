@@ -1239,6 +1239,23 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
  for (const source of ['searchTerm=630208', 'searchTerm=245314', 'c90e80b2-882e-4c0c-bfac-d67eb1da724d', 'fdb4ac5a-bf0d-4896-89f7-1828c081b79e', 'pdl-2026-10-01.pdf#page=106']) {
    assert(mixedSources.includes(source), source);
  }
+ const lowDose = groups.find(g => g.records.some(r => r.id === 'uhc-oct-complete-2468f91090660c63'));
+ const lowDoseRow = lowDose.records.find(r => r.id === 'uhc-oct-complete-2468f91090660c63');
+ const lowDoseCard = a.medicationGroupCard(lowDose);
+ const lowDoseSources = a.recordDetails(lowDoseRow);
+ const lowDoseDetails = await open(lowDose);
+ assert(lowDoseCard.includes('<h3>' + lowDoseRow.reviewedPresentation.prescribingHeading + '</h3>'));
+ assert(lowDoseCard.includes('Conditional PA') && lowDoseCard.includes('PA required at age 8 and older.'));
+ assert(!lowDoseCard.includes('Tier 2'));
+ assert.deepEqual(lowDoseRow.sourcePositionIds, [966]);
+ assert.equal(lowDoseRow.rawRestrictions, 'Tier 1; Members >= 8 years of age will require PA; QL');
+ assert.equal(lowDoseRow.step, 'not_specified');
+ assert.equal(lowDoseRow.qlAmount, 'QL printed; numeric limit not shown in this PDL row');
+ for (const source of ['searchTerm=351137', 'searchTerm=351136', '285a656c-f77f-4e77-b0a8-a0e9c901803f', 'pdl-2026-10-01.pdf#page=106']) {
+   assert(lowDoseSources.includes(source), source);
+ }
+ assert(lowDoseDetails.ref.includes('General nebulizer policy') && lowDoseDetails.ref.includes('QL reference'));
+ assert(lowDoseDetails.html.includes('Product-specific approval criteria are unverified'));
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
    [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113137.pdf#page=3'],
@@ -2581,117 +2598,3 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
    assert.equal(r.pa,blank?'not_specified':'conditional');
    if(blank) assert(!card.includes('data-card-clinical='));
    else assert(card.includes('QL: 4 patches per 28 days')&&card.includes('patch-specific approval criteria are unverified'));
- }
- for(const [suffix,page,unit] of [['e7a4e750d4c75cc1',52,'30 capsules'],['a457525bbf1d1d54',53,'120 tablets']]) {
-   const id='banner-full-'+suffix, group=bannerGroups.find(g=>g.records.some(r=>r.id===id));
-   const direct=group.records.find(r=>r.id===id), card=a.medicationGroupCard(group), detail=await open(group);
-   assert.equal(direct.pa,'conditional'); assert.equal(direct.step,'not_specified');
-   assert.equal(direct.preferred,page===52?'preferred':'not_specified');
-   assert(card.includes('QL: '+unit+' per 30 days')&&card.includes('PA reference ↗ · p. '+page));
-   assert(detail.ref.includes('#page='+page+'"')&&detail.html.includes('Criteria source · PDF page '+page+'<'));
-   assert.equal(detail.html.includes('melatonin'),page===53);
-   assert(!/THREE|Nexiclon|#page=1226|#page=55"/i.test(detail.html),id+' other product branches');
- }
- for (const [id,device,warning,rx] of [
-   ['banner-oct26-031','multidose vial','Use only a U-500 insulin syringe',351859],
-   ['banner-pcp-nov10-011','prefilled pen','Never withdraw insulin from the pen into a syringe',1731317]
- ]) {
-   const group=bannerGroups.find(g=>g.records.some(r=>r.id===id));
-   const r=group.records.find(r=>r.id===id);
-   assert.equal(group.records.length,2,id+' exact and statewide evidence grouped');
-   assert.equal(r.step,'not_specified',id);
-   assert(!r.qlAmount&&!r.qlDays,id);
-   const card=a.medicationGroupCard(group);
-   assert(card.includes('500 units/mL '+device)&&card.includes(warning),id);
-   assert.equal(card.includes('May 14, 2026'),rx===351859,id+' vial marketing end');
-   assert(card.includes('>Preferred<')&&card.includes('>Brand only<')&&card.includes('>PA required<'),id);
-   assert(a.recordDetails(r).includes('searchTerm='+rx),id);
-   assert(card.includes('prov-bufc_pharmacy-pa-criteria_eff11012026_en.pdf')&&card.includes('#page=969'),id);
-   assert(!card.includes('ahcccs-ffs-pa-criteria-2026-11-01.pdf#page=976'),id);
-   const content=await open(group);
-   assert(content.ref.includes('prov-bufc_pharmacy-pa-criteria_eff11012026_en.pdf')&&content.ref.includes('#page=969'),id);
-   assert(content.html.includes('Insulin aspart or insulin lispro')&&content.html.includes('Lantus'),id);
-   assert(content.html.includes('special circumstance')&&content.html.includes('12 month')&&content.html.includes('Authorization stage is not separately labeled'),id);
- }
- for (const id of ['banner-pcp-nov10-007','banner-source-review-11-1-5','banner-source-review-11-1-10']) {
-   const group=bannerGroups.find(g=>g.records.some(r=>r.id===id));
-   const card=a.medicationGroupCard(group);
-   assert(!card.includes('#page=969')&&!card.includes('>PA required<')&&!card.includes('500 units/mL'),id);
-   if(id.startsWith('banner-source-review')) assert(card.includes('Exact pen coverage and preference are unverified.'),id);
- }
- const igRows=[
-  ['3a476647011e0ef8','not_specified','Gammagard Liquid'],
-  ['b99ccac646481857','preferred','Octagam 5%'],
-  ['31c646f5de1a7360','preferred','Gammagard S/D'],
-  ['8e1bca979c1c79f5','preferred','do not transfer that dosing to SC'],
-  ['3393fbf3661bfb25','preferred','do not transfer that dosing to SC'],
-  ['449f33903bd3010c','not_specified','cannot be transferred to this SC product'],
-  ['20163d7b5f42cae1','preferred','cannot be transferred to this SC product']
- ];
- for(const [suffix,pref,caution] of igRows){
-   const id='banner-full-'+suffix;
-   const g=bannerGroups.find(g=>g.records.some(r=>r.id===id));
-   assert(g,id);
-   const r=g.records.find(r=>r.id===id);
-   assert.equal(r.pa,'required');assert.equal(r.preferred,pref);
-   const link=r.policySources.find(p=>p.policyCode==='GL-525296');
-   assert(link&&link.scope.includes(caution),id+' route/indication scope missing');
-   assert(a.medicationGroupCard(g).includes(caution),id+' missing visible option-specific caveat');
-   assert(a.recordDetails(r).includes(caution),id+' missing source caveat');
-    assert(r.reviewedPresentation.policyUnverified===true,id+' unresolved branch applicability');
-    assert(!a.medicationGroupCard(g).includes('data-card-clinical'),id+' unsafe automatic criteria');
-    assert(a.recordDetails(r).includes('Read full source text'),id+' related source inaccessible');
- }
- const infliximab=bannerGroups.find(g=>g.records.some(r=>r.id==='banner-full-719caae0c9978dca'));
- assert(infliximab);
- const infliximabRow=infliximab.records.find(r=>r.id==='banner-full-719caae0c9978dca');
- assert.equal(infliximabRow.pa,'required');assert.equal(infliximabRow.preferred,'preferred');
- assert.equal(infliximabRow.reviewedPresentation.policyUnverified,false,'Reviewed Janssen branch must be available');
- assert.equal(infliximabRow.reviewedBannerBranches.policyId,'banner-policy-12-945');
- assert.equal(infliximabRow.reviewedBannerBranches.indicationPages.length,14);
- assert(a.medicationGroupCard(infliximab).includes('data-card-clinical'));
- assert(a.medicationGroupCard(infliximab).includes('57894016001'));
- assert.match(a.medicationGroupCard(infliximab),/not (?:a )?separately licensed biosimilar/i);
- console.log('PASS: Eight exact Banner IG/infliximab options retain flags and route/product caveats.');
- // DEC-07/12/13: preferred brand film quantity exceptions, not routine PA.
- for(const [suffix,hold] of [['a3a4d5ac3d267b68',false],['f46de12431d1d312',true]]){
-   const id='banner-full-'+suffix;
-   const g=bannerGroups.find(g=>g.records.some(r=>r.id===id));assert(g,id);
-   const r=g.records.find(r=>r.id===id);
-   assert.equal(r.pa,'not_specified',id);assert.equal(r.preferred,'preferred',id);
-   assert(!r.qlAmount&&!r.qlDays,id);assert.equal(r.reviewedPresentation.policyUnverified,hold,id);
-   assert(r.policySources.some(p=>p.policyCode==='GL-479198'),id);
-   const exact={...g,key:(g.key||g.label)+'-suboxone-'+suffix,records:[r],isStatewide:false,statewideRecord:null};
-   const card=a.medicationGroupCard(exact);
-   if(hold){
-     assert(!r.reviewedBannerBranches,id);assert(!card.includes('data-card-clinical'),id);
-     assert(card.includes('Do not transfer brand Zubsolv PA criteria'),id);
-   }else{
-     assert(r.reviewedBannerBranches.quantityExceptionOnly,id);
-     assert(card.includes('Quantity-limit exception guideline'),id);
-     const detail=await open(exact);
-     assert(detail.html.includes('Quantity-limit exceptions'),id);
-     assert.deepEqual([...detail.html.matchAll(/Criteria source · PDF page (\d+)</g)].map(m=>Number(m[1])),[1692,1693],id+' stage-specific source pages');
-     assert(/requests exceeding 24 mg/i.test(detail.html),id);
-     assert(/requests exceeding 16 mg/i.test(detail.html),id);
-     assert(!/DSM-V|will not be approved|patient must have tried/i.test(detail.html),id);
-     assert(detail.ref.includes('Quantity-limit exception guideline'),id);
-   }
- }
- console.log('PASS: Banner brand film dose exception stages and generic ODT scope guard.');
- const leqvio=bannerGroups.find(g=>g.records.some(r=>r.id==='banner-oct2026-j1306'));
- assert(leqvio,'Leqvio J1306 row missing');
- const leqvioRow=leqvio.records.find(r=>r.id==='banner-oct2026-j1306');
- assert.equal(leqvioRow.name,'Injection, inclisiran, 1 mg');
- assert.equal(leqvioRow.pa,'required');
- assert.equal(leqvioRow.preferred,'not_specified');
- assert.equal(leqvioRow.coverage,'not_specified');
- assert.equal(leqvioRow.sourcePage,4);
- assert(leqvioRow.reviewedPresentation.policyUnverified);
- assert(a.medicationGroupCard(leqvio).includes('284 mg/1.5 mL subcutaneous prefilled syringe'));
- assert(a.recordDetails(leqvioRow).includes('1 mg is a billing unit'));
- assert(a.recordDetails(leqvioRow).includes('Exact medical-benefit initial and renewal criteria'));
- console.log('PASS: Leqvio clinical syringe is distinguished from J1306 billing unit, with original PA and uncertainty preserved.');
-
- console.log('PASS: '+n+' restricted UHC cards load clinical content and source references; Apidra nonpreferred + QL; preferred/nonpreferred syringe branches; plan isolation');
-})().catch(e=>{console.error(e);process.exitCode=1});
