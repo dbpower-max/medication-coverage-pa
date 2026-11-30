@@ -9,6 +9,21 @@ vm.createContext(ctx);vm.runInContext(source.replace("document.addEventListener(
 const api=ctx.api;api.state.data=data;
 function targetFor(group){const target={innerHTML:'',isConnected:true};return {target,details:{open:true,dataset:{cardClinical:group.key||group.label},querySelector:selector=>selector==='.card-pa-references'?{innerHTML:''}:target}};}
 (async()=>{
+for (const [plan, id, rx, warning, page] of [
+  ['banner-ufc', 'banner-full-8b1adf91a7b9452e', 617995, 'Two 500 mg immediate-release tablets cannot replace', 31],
+  ['uhc-community-az', 'uhc-oct-complete-347f997a8ebe87f9', 617993, 'Do not substitute the 200 mg/28.5 mg or 400 mg/57 mg', 104]
+]) {
+  api.state.planId = plan;
+  const group = api.planMedicationGroups().find(g => g.records.some(r => r.id === id));
+  const row = group.records.find(r => r.id === id);
+  const card = api.medicationGroupCard(group);
+  const sources = api.recordDetails(row);
+  assert(card.includes(warning) && sources.includes('searchTerm=' + rx), id);
+  assert(sources.includes('pdf#page=' + page) && sources.includes(row.reviewedPresentation.labelUrl), id);
+  assert.equal(row.pa, 'not_specified');
+  assert.equal(row.step, 'not_specified');
+  assert.equal(row.preferred, plan === 'banner-ufc' ? 'not_specified' : 'preferred');
+}
 // Label-backed form and device remain separate from the listing-specific payer flags.
 for (const [plan, rows] of [
  ['az-complete-health', [['ach-json-2535243','Prefilled Syringe','2535243'],['ach-notice-13882','Autoinjector','2535249'],['ach-notice-13883','Syringe','2535243']]],
