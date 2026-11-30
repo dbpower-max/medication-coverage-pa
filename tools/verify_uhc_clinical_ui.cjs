@@ -1164,6 +1164,27 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
    assert(a.recordDetails(row).includes('uhc-az-medicaid-pdl-2026-10-01.pdf#page='+row.sourcePage),row.id);
    assert((await open(group)).html.includes('pdf#page=702"'),row.id);
  }
+ // UHC prints different strength groups for tartrate and no strengths on the Toprol-XL row.
+ for (const [position, form, rxcuis] of [
+   [900, '24-hour extended-release', [866427, 866436, 866412, 866419]],
+   [901, 'immediate-release', [866514, 866511]],
+   [903, 'immediate-release', [866924, 1606347, 1606349]]
+ ]) {
+   const group = groups.find(g => g.records.some(r => r.sourcePositionIds?.includes(position)));
+   const row = group.records.find(r => r.sourcePositionIds?.includes(position));
+   const card = a.medicationGroupCard(group);
+   const sources = a.recordDetails(row);
+   assert(card.includes(form) && card.includes('Tier 1'), row.id);
+   assert.equal(row.rawRestrictions, 'Tier 1; QL');
+   assert.equal(row.pa, 'not_specified');
+   assert.equal(row.step, 'not_specified');
+   assert.equal(row.qlDays, '');
+   assert(sources.includes('uhc-az-medicaid-pdl-2026-10-01.pdf#page=103'), row.id);
+   for (const rx of rxcuis) assert(sources.includes('searchTerm=' + rx), row.id);
+ }
+ const lowTartrate = groups.flatMap(g => g.records).find(r => r.sourcePositionIds?.includes(902));
+ assert.equal(lowTartrate.rawRestrictions, 'Tier 2; QL');
+ assert(!lowTartrate.reviewedPresentation);
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
    [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accu-chek.com/document/smartview-control-solution-users-manual/download#page=1'],
