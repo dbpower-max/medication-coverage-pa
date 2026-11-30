@@ -132,6 +132,11 @@ for row in data['medications']:
    else:
     assert update['sourceEffective']=='2026-11-01' and update.get('id')=='ach-mandated-formulary-'+number
    continue
+  if row['rxnormId'] in {'245314', '351137', '351136', '630208'}:
+   assert row['name'].endswith('Inhalation Solution')
+   assert update['sourcePage']==13 and update['sourceEffective']=='2023-04-01' and update['name'].startswith('albuterol sulfate nebu')
+   assert update['sourceKind']=='plan_formulary' and update['scope']=='selected_plan'
+   continue
   assert compatible(row['name'],update['name']), 'Incompatible source applied: '+row['id']+' / '+update['name']
  if '[Triesence]' in row['name']:
   assert not any('KENALOG' in str(u).upper() for u in row['sourceUpdates'])
@@ -293,3 +298,12 @@ for rx in ('861771', '861821'):
  assert all(s.get('id') != 'ach-notice-13899' for s in by_id['ach-json-' + rx]['sourceUpdates'])
 direct_notice = by_id['ach-notice-13899']
 assert direct_notice['pa'] == 'not_specified' and 'unresolved' in direct_notice['reviewedPresentation']['note']
+
+for rx, concentration in [('245314','5 mg/mL'), ('351137','0.63 mg/3 mL'), ('351136','1.25 mg/3 mL'), ('630208','2.5 mg/3 mL')]:
+ row = by_id['ach-json-' + rx]
+ assert concentration in row['reviewedPresentation']['prescribingHeading']
+ assert len(row['sourceUpdates']) == 1 and row['sourceUpdates'][0]['sourcePage'] == 13
+ assert row['benefitSources']['coverage'] == 'selected_plan'
+ assert all(row['benefitSources'][field]=='presumed_2022' for field in ('preferred','pa','step','quantityLimited'))
+ assert ('Dilute before' in row['reviewedPresentation']['note']) == (rx == '245314')
+ assert row['baselineSource']['values']['prior_authorization'] is False

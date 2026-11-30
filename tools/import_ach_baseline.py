@@ -966,6 +966,7 @@ def with_ach_baseline(d):
  statewide_sources={r['id']:r for r in d['medications'] if r['planId']=='ahcccs-statewide'}
  indexed_sources={r['id']:r for r in current}
  janumet_xr_notice = indexed_sources.get('ach-notice-13899', {})
+ nebulizer_reference = indexed_sources.get('ach-mandated-formulary-9817', {})
  result=[];counts=collections.Counter()
  for index,row in enumerate(raw):
   assert len(row['plans'])==1
@@ -1101,6 +1102,19 @@ def with_ach_baseline(d):
                  'labelUrl':'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1408cd8f-a0b5-6be7-e063-6394a90a0b41',
                  'planConditionalLabel':'PA unless pregnant or nursing',
                  'sourceReferences':[['AHCCCS Statewide · June 8 contractor memo · p. 9',AHCCCS_MAY_MEMO+'#page=9']]}
+  if row['rxnorm_id'] in nebulizer_reference.get('nebulizerPresentations', {}):
+   rx = row['rxnorm_id']
+   assert name.startswith('albuterol ') and name.endswith('Inhalation Solution')
+   strength, preparation, label_id = nebulizer_reference['nebulizerPresentations'][rx]
+   candidates = [april_formulary('albuterol sulfate nebu .083 %, .5 %, .63 mg/3ml, 1.25 mg/3ml, 2.5 mg/0.5ml',
+                                 13, 'F; restriction column blank.')]
+   oral_display = {
+    'prescribingHeading': 'Albuterol '+strength+' nebulizer solution',
+    'identityRxcui': int(rx), 'labelUrl': 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid='+label_id,
+    'note': preparation,
+    'sourceReferences': [['AHCCCS Statewide · nebulized albuterol, concentration unspecified, p. 6',
+                          './sources/ahcccs-drug-list-2026-11-01.pdf#page=6']],
+   }
   if row['rxnorm_id'] in janumet_xr_notice.get('matchedBaselineStrengths', {}):
    rx = row['rxnorm_id']
    assert name.startswith('24 HR metformin hydrochloride') and name.endswith('Extended Release Oral Tablet [Janumet]')

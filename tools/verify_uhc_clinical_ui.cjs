@@ -1221,6 +1221,13 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
      assert(sources.includes('07562e72-7eaa-4ce6-94f0-e08814787e50') && sources.includes('758588c3-c63e-491b-0aa2-4f50d80cb174'), row.id);
    }
  }
+ const concentrate = groups.find(g => g.records.some(r => r.id === 'uhc-oct-complete-f597c1c77d71c7d1'));
+ const concentrateRow = concentrate.records.find(r => r.id === 'uhc-oct-complete-f597c1c77d71c7d1');
+ const concentrateCard = a.medicationGroupCard(concentrate);
+ assert(concentrateCard.includes('<h3>Albuterol 5 mg/mL (0.5%) nebulizer solution concentrate</h3>'));
+ assert(concentrateCard.includes('Tier 1') && concentrateCard.includes('Tier 2') && /dilut/i.test(concentrateCard));
+ assert(a.recordDetails(concentrateRow).includes('searchTerm=245314'));
+ assert.equal(concentrateRow.rawRestrictions, 'Tier 1; QL || Tier 2; QL');
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
    [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113137.pdf#page=3'],
