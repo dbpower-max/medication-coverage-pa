@@ -273,3 +273,23 @@ for rx,(heading,printed,number) in ACH_MONTELUKAST.items():
  r=next(r for r in baseline if r['rxnormId']==rx)
  assert [u['id'] for u in r['sourceUpdates'] if u['scope']=='statewide_reference']==['ach-mandated-formulary-'+str(number)]
  assert (r['pa']=='conditional')==(rx=='351246') and r['qlDays']=='1'
+
+# Janumet XR is named separately from immediate-release Janumet in the October notice.
+by_id = {row['id']: row for row in data['medications']}
+for rx in ('1243833', '1243843', '1243848'):
+ row = by_id['ach-json-' + rx]
+ assert row['reviewedPresentation']['identityRxcui'] == int(rx)
+ assert row['benefitSources'] == {'coverage':'selected_plan','preferred':'selected_plan','step':'selected_plan',
+                                  'pa':'presumed_2022','quantityLimited':'presumed_2022'}
+ assert row['preferred'] == 'preferred' and row['step'] == 'specified'
+ assert row['baselineSource']['values']['prior_authorization'] is False
+ assert row['baselineSource']['values']['quantity_limit'] is False
+ assert 'unresolved' in row['reviewedPresentation']['note']
+ april, notice, state = row['sourceUpdates']
+ assert (april['sourcePage'], april['rawBenefit']) == (17, 'F; ST; MP')
+ assert notice['id'] == 'ach-notice-13899' and notice['scope'] == 'selected_plan'
+ assert (state['scope'], state['sourcePage'], state['stepText']) == ('statewide_reference', 10, 'STEP THROUGH METFORMIN')
+for rx in ('861771', '861821'):
+ assert all(s.get('id') != 'ach-notice-13899' for s in by_id['ach-json-' + rx]['sourceUpdates'])
+direct_notice = by_id['ach-notice-13899']
+assert direct_notice['pa'] == 'not_specified' and 'unresolved' in direct_notice['reviewedPresentation']['note']
