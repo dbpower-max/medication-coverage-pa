@@ -1200,6 +1200,27 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
    assert.equal(row.preferred, 'non_preferred');
    assert.equal(row.qlDays, '');
  }
+ // Keep the branded Synthroid listing separate from the unresolved UHC Unithroid alias.
+ for (const [position, text, raw] of [
+   [2341, 'Synthroid (levothyroxine sodium) oral tablets', 'Tier 2; PA; QL'],
+   [2339, 'Levothyroxine tablet (UHC product identity unresolved)', 'Tier 1; QL']
+ ]) {
+   const group = groups.find(g => g.records.some(row => row.sourcePositionIds?.includes(position)));
+   const row = group.records.find(r => r.sourcePositionIds?.includes(position));
+   const card = a.medicationGroupCard(group);
+   const sources = a.recordDetails(row);
+   assert(card.includes('<h3>' + text + '</h3>') && group.search.toLowerCase().includes(row.name.toLowerCase()), row.id);
+   assert.equal(row.rawRestrictions, raw);
+   assert(sources.includes('uhc-az-medicaid-pdl-2026-10-01.pdf#page=166'), row.id);
+   if (position === 2341) {
+     assert.equal(row.reviewedPresentation.labelProductExamples.length, 12);
+     for (const [, rx] of row.reviewedPresentation.labelProductExamples) assert(sources.includes('searchTerm=' + rx), row.id);
+   } else {
+     assert(!row.rxTermsForm && !sources.includes('RxNorm product example'), row.id);
+     assert(card.includes('separately labeled brands') && !row.reviewedPresentation.identityRxcui, row.id);
+     assert(sources.includes('07562e72-7eaa-4ce6-94f0-e08814787e50') && sources.includes('758588c3-c63e-491b-0aa2-4f50d80cb174'), row.id);
+   }
+ }
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
    [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113137.pdf#page=3'],
