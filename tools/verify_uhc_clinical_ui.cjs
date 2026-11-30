@@ -1216,6 +1216,7 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
      assert.equal(row.reviewedPresentation.labelProductExamples.length, 12);
      for (const [, rx] of row.reviewedPresentation.labelProductExamples) assert(sources.includes('searchTerm=' + rx), row.id);
    } else {
+     assert(!row.rxTermsForm && !sources.includes('RxNorm product example'), row.id);
      assert(card.includes('separately labeled brands') && !row.reviewedPresentation.identityRxcui, row.id);
      assert(sources.includes('07562e72-7eaa-4ce6-94f0-e08814787e50') && sources.includes('758588c3-c63e-491b-0aa2-4f50d80cb174'), row.id);
    }

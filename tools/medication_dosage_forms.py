@@ -32,6 +32,8 @@ def attach_dosage_forms(records):
     for record in records:
         if record.get('rxnormId'):
             continue  # A strength-specific RxCUI already has a verified source name.
+        if record.get('reviewedPresentation', {}).get('productIdentityUnresolved'):
+            continue  # The raw payer alias cannot select one brand's product example.
         name, route = payer_product(record)
         match = index.get(name)
         if match and (not route or route in match['form'].lower().split()):
