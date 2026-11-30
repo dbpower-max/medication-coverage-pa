@@ -1185,9 +1185,24 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
  const lowTartrate = groups.flatMap(g => g.records).find(r => r.sourcePositionIds?.includes(902));
  assert.equal(lowTartrate.rawRestrictions, 'Tier 2; QL');
  assert(!lowTartrate.reviewedPresentation);
+ for (const [suffix, brand, compatibility, destination] of [
+   ['93af3c4858539dab', 'FastClix', 'drum holds six single-use lancets', 'K220608.pdf#page=4'],
+   ['4872e5505f03825e', 'Softclix', 'individual single-use Softclix lancets', 'K214022.pdf#page=4']
+ ]) {
+   const group = groups.find(group => group.records.some(row => row.id.endsWith(suffix)));
+   const row = group.records.find(row => row.id.endsWith(suffix));
+   const card = a.medicationGroupCard(group);
+   const sources = a.recordDetails(row);
+   assert(card.includes('<h3>Accu-Chek ' + brand + ' lancing device kit</h3>') && card.includes(compatibility), row.id);
+   assert(group.search.toLowerCase().includes(row.name.toLowerCase()), row.id);
+   assert(sources.includes(destination) && sources.includes('uhc-az-medicaid-pdl-2026-10-01.pdf#page=117'), row.id);
+   assert.equal(row.rawRestrictions, 'Tier 2; PA; QL');
+   assert.equal(row.preferred, 'non_preferred');
+   assert.equal(row.qlDays, '');
+ }
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
-   [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accu-chek.com/document/smartview-control-solution-users-manual/download#page=1'],
+   [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113137.pdf#page=3'],
    [1203, 'Accu-Chek Guide control solution', 'Guide Link, or Guide Me meters', 'https://www.accu-chek.com/document/accu-chek-guide-control-solution-users-manual/download#page=1'],
    [1292, 'OneTouch Ultra control solution', 'OneTouch Ultra 2 meter', 'https://support.onetouch.com/articles/en_US/Knowledge/OT-Ultra-2-When-to-Test-with-Control-Solution']
  ]) {
@@ -1195,6 +1210,7 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
    const card = a.medicationGroupCard(group);
    assert(card.includes('<h3>' + heading + '</h3>') && card.includes(system), row.id);
    assert(a.recordDetails(row).includes('href="' + destination + '"'), row.id);
+   if (position === 1203) assert(a.recordDetails(row).includes('K160944.pdf#page=5'), row.id);
    assert(!card.includes('1 bottle'), row.id);
  }
  // Exact nonpreferred UHC test strip class criteria; device references are not payer NDC evidence.
