@@ -1221,6 +1221,24 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
      assert(sources.includes('07562e72-7eaa-4ce6-94f0-e08814787e50') && sources.includes('758588c3-c63e-491b-0aa2-4f50d80cb174'), row.id);
    }
  }
+ const concentrate = groups.find(g => g.records.some(r => r.id === 'uhc-oct-complete-f597c1c77d71c7d1'));
+ const concentrateRow = concentrate.records.find(r => r.id === 'uhc-oct-complete-f597c1c77d71c7d1');
+ const concentrateCard = a.medicationGroupCard(concentrate);
+ assert(concentrateCard.includes('<h3>Albuterol 5 mg/mL (0.5%) nebulizer solution concentrate</h3>'));
+ assert(concentrateCard.includes('Tier 1') && concentrateCard.includes('Tier 2') && /dilut/i.test(concentrateCard));
+ assert(a.recordDetails(concentrateRow).includes('searchTerm=245314'));
+ assert.equal(concentrateRow.rawRestrictions, 'Tier 1; QL || Tier 2; QL');
+ const mixed = groups.find(g => g.records.some(r => r.id === 'uhc-oct-complete-b92ed6e2e4412ed4'));
+ const mixedRow = mixed.records.find(r => r.id === 'uhc-oct-complete-b92ed6e2e4412ed4');
+ const mixedCard = a.medicationGroupCard(mixed);
+ const mixedSources = a.recordDetails(mixedRow);
+ assert(mixedCard.includes('<h3>' + mixedRow.reviewedPresentation.prescribingHeading + '</h3>'));
+ assert(mixedCard.includes('Dilute 2.5 mg/0.5 mL') && mixedCard.includes('is ready to use'));
+ assert.deepEqual(mixedRow.sourcePositionIds, [965]);
+ assert.equal(mixedRow.rawRestrictions, 'Tier 1; QL');
+ for (const source of ['searchTerm=630208', 'searchTerm=245314', 'c90e80b2-882e-4c0c-bfac-d67eb1da724d', 'fdb4ac5a-bf0d-4896-89f7-1828c081b79e', 'pdl-2026-10-01.pdf#page=106']) {
+   assert(mixedSources.includes(source), source);
+ }
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
    [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113137.pdf#page=3'],
