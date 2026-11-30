@@ -1164,6 +1164,18 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
    assert(a.recordDetails(row).includes('uhc-az-medicaid-pdl-2026-10-01.pdf#page='+row.sourcePage),row.id);
    assert((await open(group)).html.includes('pdf#page=702"'),row.id);
  }
+ // Manufacturer compatibility applies only to these exact UHC control solutions.
+ for (const [position, heading, system, destination] of [
+   [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accu-chek.com/document/smartview-control-solution-users-manual/download#page=1'],
+   [1203, 'Accu-Chek Guide control solution', 'Guide Link, or Guide Me meters', 'https://www.accu-chek.com/document/accu-chek-guide-control-solution-users-manual/download#page=1'],
+   [1292, 'OneTouch Ultra control solution', 'OneTouch Ultra 2 meter', 'https://support.onetouch.com/articles/en_US/Knowledge/OT-Ultra-2-When-to-Test-with-Control-Solution']
+ ]) {
+   const {group, row} = controlRows.find(entry => entry.row.sourcePositionIds.includes(position));
+   const card = a.medicationGroupCard(group);
+   assert(card.includes('<h3>' + heading + '</h3>') && card.includes(system), row.id);
+   assert(a.recordDetails(row).includes('href="' + destination + '"'), row.id);
+   assert(!card.includes('1 bottle'), row.id);
+ }
  // Exact nonpreferred UHC test strip class criteria; device references are not payer NDC evidence.
  for(const [suffix,label,phrase] of [
   ['0851f010ae01a71d','Blood Glucose Test Strips (Meter Model Unspecified by UHC)','do not assume interchangeability'],
