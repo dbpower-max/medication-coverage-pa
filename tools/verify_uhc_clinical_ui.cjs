@@ -1239,6 +1239,23 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
  for (const source of ['searchTerm=630208', 'searchTerm=245314', 'c90e80b2-882e-4c0c-bfac-d67eb1da724d', 'fdb4ac5a-bf0d-4896-89f7-1828c081b79e', 'pdl-2026-10-01.pdf#page=106']) {
    assert(mixedSources.includes(source), source);
  }
+ const lowDose = groups.find(g => g.records.some(r => r.id === 'uhc-oct-complete-2468f91090660c63'));
+ const lowDoseRow = lowDose.records.find(r => r.id === 'uhc-oct-complete-2468f91090660c63');
+ const lowDoseCard = a.medicationGroupCard(lowDose);
+ const lowDoseSources = a.recordDetails(lowDoseRow);
+ const lowDoseDetails = await open(lowDose);
+ assert(lowDoseCard.includes('<h3>' + lowDoseRow.reviewedPresentation.prescribingHeading + '</h3>'));
+ assert(lowDoseCard.includes('Conditional PA') && lowDoseCard.includes('PA required at age 8 and older.'));
+ assert(!lowDoseCard.includes('Tier 2'));
+ assert.deepEqual(lowDoseRow.sourcePositionIds, [966]);
+ assert.equal(lowDoseRow.rawRestrictions, 'Tier 1; Members >= 8 years of age will require PA; QL');
+ assert.equal(lowDoseRow.step, 'not_specified');
+ assert.equal(lowDoseRow.qlAmount, 'QL printed; numeric limit not shown in this PDL row');
+ for (const source of ['searchTerm=351137', 'searchTerm=351136', '285a656c-f77f-4e77-b0a8-a0e9c901803f', 'pdl-2026-10-01.pdf#page=106']) {
+   assert(lowDoseSources.includes(source), source);
+ }
+ assert(lowDoseDetails.ref.includes('General nebulizer policy') && lowDoseDetails.ref.includes('QL reference'));
+ assert(lowDoseDetails.html.includes('Product-specific approval criteria are unverified'));
  // Manufacturer compatibility applies only to these exact UHC control solutions.
  for (const [position, heading, system, destination] of [
    [1207, 'Accu-Chek SmartView control solution', 'Nano SmartView meter', 'https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113137.pdf#page=3'],
