@@ -93,6 +93,8 @@ for (const [id, brand, count, pack] of [
   const sources = api.recordDetails(row);
   assert(card.includes(row.reviewedPresentation.scopedPlanHeading) && card.includes(brand), key);
   assert(card.includes('QL: ' + count + ' tablets per 365 days') && card.includes('Preference not specified'), key);
+  const directCard = api.medicationGroupCard({...group, records: [row], isStatewide: false});
+  assert(!directCard.includes('The formulary does not specify a unit.'), key);
   assert.equal(row.pa, 'not_specified');
   assert.equal(row.step, 'not_specified');
   assert(sources.includes('bufc_formulary_eff10012026_en.pdf#page=21') && sources.includes('searchTerm=' + pack), key);
