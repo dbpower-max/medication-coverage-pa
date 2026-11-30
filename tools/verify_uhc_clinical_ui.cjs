@@ -2048,6 +2048,18 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
  assert.match(macro.label, /^Nitrofurantoin Macrocrystals Capsules$/);
  assert.match(macrobid.label, /Monohydrate \/ Macrocrystals Capsules/);
  assert.equal(new Set([macro,macrobid,findExact('9e0eb4cf3a3dfd2b')]).size, 3);
+ for (const [suffix, rx, page] of [['2304475710970aa6', 1648755, 74], ['9e0eb4cf3a3dfd2b', 311989, 186]]) {
+   const group = findExact(suffix);
+   const row = group.records.find(record => record.id.endsWith(suffix));
+   const card = a.medicationGroupCard(group);
+   const sources = a.recordDetails(row);
+   assert(sources.includes('searchTerm=' + rx) && sources.includes(row.reviewedPresentation.labelUrl), row.id);
+   assert(sources.includes('uhc-az-medicaid-pdl-2026-10-01.pdf#page=' + page), row.id);
+   assert(card.includes(row.reviewedPresentation.prescribingHeading) && card.includes('Tier 1'), row.id);
+   assert.equal(card.includes('PA if age ≥8'), page === 186);
+   assert.equal(card.includes('75 mg as monohydrate and 25 mg as macrocrystals'), page === 74);
+   assert.equal(row.qlDays, '');
+ }
  console.log('PASS: 115 UHC records retain exact product restrictions, policy scope and provider-facing labels.');
  // RFA7214/7217/7891/9578/9582/10518: preserve raw PA blanks;
  // show the named conditional criteria, not routine PA or nonpreferred criteria.
