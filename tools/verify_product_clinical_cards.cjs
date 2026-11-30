@@ -74,6 +74,34 @@ for (const rx of ['349094','351109','252559']) {
 }
 assert(!data.medications.find(r=>r.id==='ach-json-1244214').excludedStatewidePolicyCode);
 api.state.planId='banner-ufc';
+// Keep label-only pack regimens and the unit of the formulary limit separate.
+for (const [id, brand, count, pack] of [
+  ['f5a4d044ccfa9a81', 'Reclipsen', 336, 753543],
+  ['d848b5351b75f6d6', 'Kariva', 336, 762001],
+  ['3004794c557877ee', 'Velivet', 336, 762334],
+  ['273aaa8d6fb30996', 'Vestura', 336, 1233850],
+  ['453b180fac4e3d40', 'Beyaz', 336, 1013630],
+  ['c860bb31261e3fa4', 'Orsythia', 336, 1428933],
+  ['65d9a73b1b5967e1', 'Tyblume', 336, 2465331],
+  ['c73ab787b338a12e', 'Enpresse-28', 336, 761977],
+  ['81c4f3e5d470f42d', 'Camrese Lo', 364, 1235267]
+]) {
+  const key = 'banner-full-' + id;
+  const group = api.planMedicationGroups().find(group => group.records.some(row => row.id === key));
+  const row = group.records.find(row => row.id === key);
+  const card = api.medicationGroupCard(group);
+  const sources = api.recordDetails(row);
+  assert(card.includes(row.reviewedPresentation.scopedPlanHeading) && card.includes(brand), key);
+  assert(card.includes('QL: ' + count + ' tablets per 365 days') && card.includes('Preference not specified'), key);
+  assert.equal(row.pa, 'not_specified');
+  assert.equal(row.step, 'not_specified');
+  assert(sources.includes('bufc_formulary_eff10012026_en.pdf#page=21') && sources.includes('searchTerm=' + pack), key);
+  if (brand === 'Beyaz') {
+    assert(card.includes('24 combination tablets') && card.includes('21 combination tablets'));
+    assert(sources.includes('searchTerm=1050494') && sources.includes('97563516-306a-4e17-9690-edbda49ecd83'));
+    assert(!row.reviewedPresentation.identityRxcui);
+  }
+}
 for (const [id,rx,limit] of [['banner-oct26-013',2535249,1],['banner-oct26-014',2535243,2],['banner-oct26-016',2180671,2]]) {
  const group=api.planMedicationGroups().find(g=>g.records.some(r=>r.id===id));
  const card=api.medicationGroupCard(group), row=group.records.find(r=>r.id===id);
