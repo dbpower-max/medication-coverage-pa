@@ -965,6 +965,7 @@ def with_ach_baseline(d):
  current=[r for r in d['medications'] if r['planId']=='az-complete-health' and r.get('validation')!='official_json_baseline_with_later_updates']
  statewide_sources={r['id']:r for r in d['medications'] if r['planId']=='ahcccs-statewide'}
  indexed_sources={r['id']:r for r in current}
+ janumet_xr_notice = indexed_sources.get('ach-notice-13899', {})
  result=[];counts=collections.Counter()
  for index,row in enumerate(raw):
   assert len(row['plans'])==1
@@ -1100,6 +1101,26 @@ def with_ach_baseline(d):
                  'labelUrl':'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1408cd8f-a0b5-6be7-e063-6394a90a0b41',
                  'planConditionalLabel':'PA unless pregnant or nursing',
                  'sourceReferences':[['AHCCCS Statewide · June 8 contractor memo · p. 9',AHCCCS_MAY_MEMO+'#page=9']]}
+  if row['rxnorm_id'] in janumet_xr_notice.get('matchedBaselineStrengths', {}):
+   rx = row['rxnorm_id']
+   assert name.startswith('24 HR metformin hydrochloride') and name.endswith('Extended Release Oral Tablet [Janumet]')
+   dated = april_formulary('JANUMET XR TB24', 17, 'F; ST; MP', step='specified',
+                           stepText='The plan formulary lists step therapy and does not specify the prerequisite.')
+   state = statewide_option(indexed_sources, 9960, 'JANUMET XR | BRAND ONLY | PREFERRED DRUG | STEP THROUGH METFORMIN. PA and quantity fields blank.')
+   assert state['brand']=='JANUMET XR' and state['stepText']=='STEP THROUGH METFORMIN'
+   candidates = [dated, {**janumet_xr_notice, 'rawBenefit': 'Preferred DPP-4 column: JANUMET XR (ORAL)*. Asterisk identifies AHCCCS list membership.'}, state]
+   strength = janumet_xr_notice['matchedBaselineStrengths'][rx]
+   oral_display = {
+    'prescribingHeading': 'Janumet XR (sitagliptin/metformin) '+strength+' extended-release tablet',
+    'identityRxcui': int(rx), 'labelUrl': janumet_xr_notice['reviewedPresentation']['labelUrl'],
+    'note': 'Arizona Complete Health lists step therapy. AHCCCS Statewide names metformin as the prerequisite. '
+            'A plan policy reviewed in February 2022 names Janumet XR for prior authorization. The September 2022 product listing records no PA. Current plan-specific PA applicability is unresolved.',
+    'sourceReferences': [
+      ['Arizona Medicaid DPP-4 policy, reviewed February 2022 · named products, p. 1', 'https://www.azcompletehealth.com/content/dam/centene/az-complete-health/policies/pharmacy-policies/current/508_AZ.CP.PMN.43.pdf#page=1'],
+      ['Arizona Medicaid DPP-4 policy, reviewed February 2022 · initial and continued therapy, p. 2', 'https://www.azcompletehealth.com/content/dam/centene/az-complete-health/policies/pharmacy-policies/current/508_AZ.CP.PMN.43.pdf#page=2'],
+      ['AHCCCS Statewide · fee-for-service preferred DPP-4 request criteria, p. 467', './sources/ahcccs-ffs-pa-criteria-2026-11-01.pdf#page=467'],
+    ],
+   }
   if row['rxnorm_id'] in ACH_TRULICITY_PENS or row['rxnorm_id'] in ACH_XOLAIR_DEVICES:
    candidates,oral_display=injectable_notice_option(row['rxnorm_id'],name,indexed_sources)
   if row['rxnorm_id'] in ACH_CLONAZEPAM:
