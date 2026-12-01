@@ -174,9 +174,21 @@ for row in statewide_drugs:
     if row['id'] in dupixent_devices:
         assert (row['name'], row['brand'], row['sourcePage'], row['pa']) == (
             dupixent_devices[row['id']], 'DUPIXENT', 25, 'required')
-        row.update(preferred='preferred', notes='BRAND ONLY',
-                   sourceTitle='AHCCCS Acute - Long Term Care Drug List (revised November 12, 2026)',
-                   sourceUrl='/sources/ahcccs-drug-list-2026-11-01-rev11-12.pdf')
+        row.update(preferred='preferred', notes='BRAND ONLY')
+# Retain the previous PDF and its row positions in the source archive.
+statewide_positions = json.loads((ROOT / 'audits/monthly_2026_12_01/statewide_rows.json').read_text())
+assert set(statewide_positions) == {row['id'] for row in statewide_drugs}
+for row in statewide_drugs:
+    name, brand, positions = statewide_positions[row['id']]
+    assert (row['name'], row['brand']) == (name, brand)
+    assert row['sourcePages'] == sorted({old_page for old_page, _, _, _ in positions})
+    revised = {(p, r): (next_p, next_r) for p, r, next_p, next_r in positions}
+    for item in row['sourceRows']:
+        item['page'], item['row'] = revised[item['page'], item['row']]
+    row['sourcePages'] = sorted({p for p, _ in revised.values()})
+    row['sourcePage'] = row['sourcePages'][0]
+    row['sourceTitle'] = 'AHCCCS Acute - Long Term Care Drug List (revised November 12, 2026)'
+    row['sourceUrl'] = '/sources/ahcccs-drug-list-2026-11-01-rev11-12.pdf'
 data["statewideDrugList"] = statewide_drugs
 data["statewidePaCriteria"] = statewide_pa
 # Only release clinically meaningful rules individually checked against the
