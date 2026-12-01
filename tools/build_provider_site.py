@@ -165,6 +165,18 @@ for row in statewide_drugs:
         assert row['name'] == 'ALBUTEROL SULFATE INHALER' and row['sourcePage'] == 6
         assert row['notes'] == ' '.join('NDC ' + code for code in codes)
         row['preferredPackageNdcs'] = codes
+# DEC-01/06/14/19: the November 12 correction specifies two branded devices.
+dupixent_devices = {
+    'formulary-10603': 'DUPILUMAB SOLN AUTO-INJ',
+    'formulary-10604': 'DUPILUMAB SOLN PREF SYR',
+}
+for row in statewide_drugs:
+    if row['id'] in dupixent_devices:
+        assert (row['name'], row['brand'], row['sourcePage'], row['pa']) == (
+            dupixent_devices[row['id']], 'DUPIXENT', 25, 'required')
+        row.update(preferred='preferred', notes='BRAND ONLY',
+                   sourceTitle='AHCCCS Acute - Long Term Care Drug List (revised November 12, 2026)',
+                   sourceUrl='/sources/ahcccs-drug-list-2026-11-01-rev11-12.pdf')
 data["statewideDrugList"] = statewide_drugs
 data["statewidePaCriteria"] = statewide_pa
 # Only release clinically meaningful rules individually checked against the
