@@ -2217,7 +2217,7 @@
       const q = normalize(query).trim();
       const scoreA = titleA === q ? 0 : titleA.startsWith(q) ? 1 : titleA.includes(q) ? 2 : 3;
       const scoreB = titleB === q ? 0 : titleB.startsWith(q) ? 1 : titleB.includes(q) ? 2 : 3;
-      return scoreA - scoreB || a.name.localeCompare(b.name);
+      return scoreA - scoreB || a.name.localeCompare(b.name) || Number(Boolean(b.currentBranches)) - Number(Boolean(a.currentBranches));
     });
   }
 
@@ -2239,9 +2239,11 @@
       <article class="criteria-source">
         <h3>${escapeHtml(policy.name)}</h3>
         <p>${escapeHtml(policy.planId === 'ahcccs-ffs-aihp' ? 'AHCCCS statewide source' : state.data.plans.find(p => p.id === policy.planId)?.name || policy.sourceTitle)}
-          · ${escapeHtml(policy.policyCode || '')} · source effective ${escapeHtml(policy.sourceEffective)}
+          · ${escapeHtml(policy.policyCode || '')} · ${policy.sourceEffective ? 'source effective ' + escapeHtml(policy.sourceEffective) : 'checked ' + escapeHtml(policy.observedDate)}
           · PDF pages ${Number(policy.sourcePage)}–${Number(policy.sourceLastPage)}</p>
         ${target === el.criteriaResults && policy.notes ? `<p>${escapeHtml(policy.notes)}</p>` : ''}
+        ${policy.currentBranches ? `<details class="result-disclosure"><summary>Product, indication and stage in the source</summary><ul>${policy.currentBranches.map(branch =>
+          `<li><a href="${escapeHtml(policy.sourceUrl)}#page=${Number(branch.page)}" target="_blank" rel="noopener">${escapeHtml([branch.product, branch.indication, branch.stage].filter(Boolean).join(' · '))} · page ${Number(branch.page)}</a></li>`).join('')}</ul></details>` : ''}
         ${editionReviewNote(policy)}
         ${structuredPolicyPanel(policy)}
         ${policy.guide ? `<details class="approval-guide"><summary>PA criteria · ${escapeHtml(policy.indication || policy.name)}</summary>${approvalGuideContent(policy)}</details>` : ''}
@@ -2253,7 +2255,9 @@
   }
 
   function criteriaSources() {
-    return [...(state.data.statewidePaCriteria || []),
+    const current = (state.data.currentPolicyIndex || []).filter(row =>
+      row.planId === 'ahcccs-ffs-aihp' || row.planId === state.planId);
+    return [...current, ...(state.data.statewidePaCriteria || []),
       ...(state.data.policies || []).filter(policy => policy.planId === state.planId)];
   }
 

@@ -1033,6 +1033,7 @@ for plan in data['plans']:
     elif plan['id'] == 'banner-ufc':
         plan['effective'] = 'October 2026 formulary · January 2027 criteria listed'
         plan['detail'] = 'Banner lists PA and internal criteria effective January 1, 2027. Current chapter verification is pending. Source entries identify the edition reviewed.'
+data['currentPolicyIndex'] = json.loads((ROOT / 'audits/monthly_2027_01_01/current-policy-index.json').read_text())
 edition_review = json.loads((ROOT / 'audits/monthly_2027_01_01/edition-review.json').read_text())
 for policy in [*data['statewidePaCriteria'], *data['policies'], *data['statewideClinicalGuidance']]:
     plan = policy.get('planId', 'ahcccs-ffs-aihp')
