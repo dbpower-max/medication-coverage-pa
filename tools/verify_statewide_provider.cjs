@@ -101,7 +101,8 @@ const ui={
  groupOther:{name:'INSULIN REGULAR',brands:['HUMULIN R U-100']}
 };
 vm.createContext(ui);
-vm.runInContext(guidelineRuntime,ui);
+const editionRuntime = source.slice(source.indexOf('  function editionReviewNote('), source.indexOf('  function januaryListingNote('));
+vm.runInContext(editionRuntime + guidelineRuntime,ui);
 const guideJ=vm.runInContext('clinicalGuidanceFor(groupJ)',ui);
 const guideU=vm.runInContext('clinicalGuidanceFor(groupU)',ui);
 ui.groupM={name:'TIRZEPATIDE SOLN AUTO-INJ',brands:['MOUNJARO']};
