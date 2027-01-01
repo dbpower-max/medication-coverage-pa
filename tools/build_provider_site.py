@@ -46,6 +46,35 @@ for brand, ingredient, preference, payer_name, label_id in (
         },
     })
 data = with_ach_baseline(data)
+# DEC-06: the exact-plan January notice changes preference for named options.
+january_notice = json.loads((ROOT / 'audits/monthly_2027_01_01/ach-notice.json').read_text())
+ach_by_id = {r['id']: r for r in data['medications'] if r['planId'] == 'az-complete-health'}
+for item in january_notice:
+    evidence = dict(name=item['name'], sourceTitle='Arizona Complete Health January formulary update',
+                    sourceUrl='https://www.azcompletehealth.com/newsroom/FU012027.html',
+                    sourceEffective='2027-01-01', documentDate='2026-12-01', scope='selected_plan',
+                    sourceTable=item['table'], sourceRow=item['row'], sourceColumn=item['column'],
+                    preferred=item['preferred'], rawBenefit=item['preferred'].replace('_', ' ') +
+                    '. Continuation of non-formulary medication: ' + item['continuation'])
+    matches = [ach_by_id[rid] for rid in item['recordIds']]
+    if not matches:
+        record = dict(id=item['newId'], recordType='formulary', planId='az-complete-health',
+                      name=item['name'], brand='', category=item['category'], subcategory=item['subclass'],
+                      coverage='listed', pa='not_specified', paText='', step='not_specified', stepText='',
+                      qlAmount='', qlDays='', conditions=[], validation='explicit_plan_notice_table')
+        data['medications'].append(record)
+        matches.append(record)
+    for record in matches:
+        record.setdefault('sourceUpdates', []).append(evidence.copy())
+        record['preferred'] = evidence['preferred']
+        if record.get('baselineSource'):
+            record['benefitSources']['preferred'] = 'selected_plan'
+            record['auditScope'] = 'mixed_sources'
+        else:
+            for field in ('sourceUrl', 'sourceTitle', 'sourceEffective'):
+                record[field] = evidence[field]
+            record['notes'] = evidence['rawBenefit']
+
 # DEC-06/07/08/19/20, RFA3857-3859, 498/500: distinguish label
 # presentation from the dated payer preference and raw source benefit fields.
 # The current provider special note has no printed effective date; retain
@@ -189,6 +218,21 @@ for row in statewide_drugs:
     row['sourcePage'] = row['sourcePages'][0]
     row['sourceTitle'] = 'AHCCCS Acute - Long Term Care Drug List (revised November 12, 2026)'
     row['sourceUrl'] = '/sources/ahcccs-drug-list-2026-11-01-rev11-12.pdf'
+january = json.loads((ROOT / 'audits/monthly_2027_01_01/statewide.json').read_text())
+statewide_drugs = [r for r in statewide_drugs if r['id'] not in january['removed']]
+for row in statewide_drugs:
+    positions = january['positions'][row['id']]
+    moved = {(p, r): (new_p, new_r) for p, r, new_p, new_r in positions}
+    for item in row['sourceRows']:
+        item['page'], item['row'] = moved[item['page'], item['row']]
+    row['sourcePages'] = sorted({p for p, _ in moved.values()})
+    row['sourcePage'] = row['sourcePages'][0]
+    row['sourceRow'] = positions[0][3]
+    row.update(january['fields'].get(row['id'], {}))
+statewide_drugs.extend(january['additions'])
+for row in statewide_drugs:
+    row.update(sourceEffective='2027-01-01', sourceTitle='AHCCCS Acute - Long Term Care Drug List',
+               sourceUrl='/sources/ahcccs-drug-list-2027-01-01.pdf')
 data["statewideDrugList"] = statewide_drugs
 data["statewidePaCriteria"] = statewide_pa
 # Only release clinically meaningful rules individually checked against the
@@ -312,9 +356,9 @@ for guide in clinical_guidance["guides"]:
         assert "dpp-4" in raw
 data["statewideClinicalGuidance"] = clinical_guidance["guides"]
 data["statewideSourceInfo"] = {
-    "drugListEffective": "2026-11-01",
+    "drugListEffective": "2027-01-01",
     "paCriteriaEffective": "2026-11-01",
-    "drugListOfficialUrl": "https://www.azahcccs.gov/Resources/Downloads/PharmacyUpdates/2026/AHCCCSDrugListEffective2026-11-01.pdf",
+    "drugListOfficialUrl": "https://www.azahcccs.gov/Resources/Downloads/PharmacyUpdates/2026/AHCCCSDrugListEffective2027-01-01.pdf",
     "paCriteriaOfficialUrl": "https://www.azahcccs.gov/Resources/Downloads/PharmacyUpdates/2026/AZMFileseff110126AllGuidelines.pdf",
     "policyUrl": "https://www.azahcccs.gov/shared/Downloads/MedicalPolicyManual/300/310-V.pdf",
     "policyEffective": "2026-10-09"

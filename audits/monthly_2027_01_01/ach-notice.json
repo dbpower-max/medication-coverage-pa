@@ -1,0 +1,411 @@
+[
+  {
+    "name": "IDVYNSO TABLET (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 17,
+    "column": 2,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "No in the new-drug row. The HIV/AIDS class row permits continuation.",
+    "newId": "ach-jan2027-91d4e88d5530"
+  },
+  {
+    "name": "Yuviwel",
+    "recordIds": [],
+    "table": 1,
+    "row": 2,
+    "column": 3,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-5d07cb650b66"
+  },
+  {
+    "name": "Wainua",
+    "recordIds": [],
+    "table": 1,
+    "row": 2,
+    "column": 3,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-f60b1c42e6b2"
+  },
+  {
+    "name": "Bysanti",
+    "recordIds": [],
+    "table": 1,
+    "row": 2,
+    "column": 3,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-96a825899119"
+  },
+  {
+    "name": "Baxfendy",
+    "recordIds": [],
+    "table": 1,
+    "row": 2,
+    "column": 3,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-0014719dc0bd"
+  },
+  {
+    "name": "Xocova",
+    "recordIds": [],
+    "table": 1,
+    "row": 2,
+    "column": 3,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-7bd3a3d3ee66"
+  },
+  {
+    "name": "Lynavoy",
+    "recordIds": [],
+    "table": 1,
+    "row": 2,
+    "column": 3,
+    "subclass": "New Drug Recommendations",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-d9a8be2fa785"
+  },
+  {
+    "name": "VFEND SUSPENSION (ORAL)",
+    "recordIds": [
+      "ach-json-546624"
+    ],
+    "table": 2,
+    "row": 5,
+    "column": 3,
+    "subclass": "Antifungals, Oral",
+    "category": "Infectious Disease",
+    "preferred": "non_preferred",
+    "continuation": "No"
+  },
+  {
+    "name": "KATERZIA (ORAL)",
+    "recordIds": [
+      "ach-json-2184126"
+    ],
+    "table": 2,
+    "row": 9,
+    "column": 3,
+    "subclass": "Calcium Channel Blockers",
+    "category": "Hypertension / Cardiovascular",
+    "preferred": "non_preferred",
+    "continuation": "No"
+  },
+  {
+    "name": "AFTER PILL TABLET OTC (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 10,
+    "column": 3,
+    "subclass": "Contraceptives, oral",
+    "category": "Reproductive Health",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-8e6c0e851ecd"
+  },
+  {
+    "name": "AMETHIA (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 10,
+    "column": 3,
+    "subclass": "Contraceptives, oral",
+    "category": "Reproductive Health",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-840112c4a9c1"
+  },
+  {
+    "name": "CAMRESE LO (ORAL)",
+    "recordIds": [
+      "ach-json-1235267"
+    ],
+    "table": 2,
+    "row": 10,
+    "column": 3,
+    "subclass": "Contraceptives, oral",
+    "category": "Reproductive Health",
+    "preferred": "non_preferred",
+    "continuation": "No"
+  },
+  {
+    "name": "TRIJARDY XR (ORAL)",
+    "recordIds": [
+      "ach-notice-13904",
+      "ach-json-2359285",
+      "ach-json-2359290",
+      "ach-json-2359353",
+      "ach-json-2359358"
+    ],
+    "table": 2,
+    "row": 12,
+    "column": 3,
+    "subclass": "Hypoglycemics, DPP4s",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No"
+  },
+  {
+    "name": "FIBRICOR (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 3,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-245f1dec78a4"
+  },
+  {
+    "name": "MEGARED OMEGA-3 KRILL OIL CAPSULE OTC (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 3,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-fd50570390f0"
+  },
+  {
+    "name": "NIACIN (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 3,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-da892f020bb6"
+  },
+  {
+    "name": "QUESTRAN (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 3,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-7b0e017cb3ba"
+  },
+  {
+    "name": "QUESTRAN LIGHT (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 3,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-0684427475e1"
+  },
+  {
+    "name": "SLO-NIACIN OTC (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 3,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "non_preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-fda3795b7094"
+  },
+  {
+    "name": "VORICONAZOLE SUSPENSION (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 5,
+    "column": 2,
+    "subclass": "Antifungals, Oral",
+    "category": "Infectious Disease",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-385fa68264bb"
+  },
+  {
+    "name": "NORLIQVA (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 9,
+    "column": 2,
+    "subclass": "Calcium Channel Blockers",
+    "category": "Hypertension / Cardiovascular",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-662891ea90c7"
+  },
+  {
+    "name": "LOJAIMIESS (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 10,
+    "column": 2,
+    "subclass": "Contraceptives, oral",
+    "category": "Reproductive Health",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-5f3b2867e40d"
+  },
+  {
+    "name": "ETONOGESTREL/ETHINYL ESTRADIOL RING (AG) (VAGINAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 11,
+    "column": 2,
+    "subclass": "Contraceptives, Other",
+    "category": "Reproductive Health",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-d634f7805609"
+  },
+  {
+    "name": "XULANE (TRANSDERM)",
+    "recordIds": [],
+    "table": 2,
+    "row": 11,
+    "column": 2,
+    "subclass": "Contraceptives, Other",
+    "category": "Reproductive Health",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-8920e8848e5d"
+  },
+  {
+    "name": "BIXLENVO TABLET (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 17,
+    "column": 2,
+    "subclass": "HIV/AIDS",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "Yes",
+    "newId": "ach-jan2027-d853bcbcdc20"
+  },
+  {
+    "name": "REPATHA SURECLICK (SUBCUTANEOUS)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 2,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-b3a9815f92de"
+  },
+  {
+    "name": "REPATHA SYRINGE (SUBCUTANEOUS)",
+    "recordIds": [],
+    "table": 2,
+    "row": 18,
+    "column": 2,
+    "subclass": "Lipotropics, Other",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-ecfe5e958c0b"
+  },
+  {
+    "name": "LOKELMA (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 19,
+    "column": 2,
+    "subclass": "Potassium Binders",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-98a1557d9222"
+  },
+  {
+    "name": "LOKELMA (UNIT DOSE) (ORAL)",
+    "recordIds": [],
+    "table": 2,
+    "row": 19,
+    "column": 2,
+    "subclass": "Potassium Binders",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "No",
+    "newId": "ach-jan2027-699c1531d9a8"
+  },
+  {
+    "name": "SODIUM POLYSTYRENE SULFONATE (ORAL)",
+    "recordIds": [
+      "ach-json-2101899",
+      "ach-json-313072"
+    ],
+    "table": 2,
+    "row": 19,
+    "column": 2,
+    "subclass": "Potassium Binders",
+    "category": "Other",
+    "preferred": "preferred",
+    "continuation": "No"
+  },
+  {
+    "name": "Hydroxyurea (Generic formulations)",
+    "recordIds": [
+      "ach-json-197797"
+    ],
+    "table": 2,
+    "row": 20,
+    "column": 2,
+    "subclass": "Sickle Cell Anemia",
+    "category": "Hematology / Oncology",
+    "preferred": "preferred",
+    "continuation": "No (for hydroxyurea formulations)"
+  },
+  {
+    "name": "Xromi Solution",
+    "recordIds": [
+      "ach-json-2696079"
+    ],
+    "table": 2,
+    "row": 20,
+    "column": 2,
+    "subclass": "Sickle Cell Anemia",
+    "category": "Hematology / Oncology",
+    "preferred": "preferred",
+    "continuation": "No (for hydroxyurea formulations)"
+  },
+  {
+    "name": "AURYXIA (ORAL)",
+    "recordIds": [
+      "ach-json-1596023"
+    ],
+    "table": 2,
+    "row": 16,
+    "column": 2,
+    "subclass": "Phosphate Binder",
+    "category": "Genitourinary",
+    "preferred": "preferred",
+    "continuation": "Yes"
+  }
+]

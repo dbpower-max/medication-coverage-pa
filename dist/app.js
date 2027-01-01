@@ -1392,9 +1392,9 @@
     if (record.id === 'banner-ufc:statewide:formulary-9598' && record.brand === 'CATAPRES') return {dosageForm: 'oral tablet'};
     // Pair each Banner October brand row only with its matching statewide November row.
     if (record.planId === 'banner-ufc' && record.name === 'INSULIN NPH ISOPHANE & REG (HUMAN) SUSPENSION'
-        && record.sourceEffective === (record.isStatewideReference ? '2026-11-01' : '2026-10-01')
+        && record.sourceEffective === (record.isStatewideReference ? '2027-01-01' : '2026-10-01')
         && bannerHumanPremix.has(record.brand)) return bannerHumanPremix.get(record.brand);
-    if (record.planId === 'banner-ufc' && record.sourceEffective === (record.isStatewideReference ? '2026-11-01' : '2026-10-01')) {
+    if (record.planId === 'banner-ufc' && record.sourceEffective === (record.isStatewideReference ? '2027-01-01' : '2026-10-01')) {
       const basal = bannerBasalInsulins.get(record.name);
       if (basal && basal.brand === record.brand) return basal;
     }
@@ -1861,7 +1861,7 @@
     else if (/\bgeneric(?:\s+formulations)?\s+only\b/i.test([record.brandGenericNotes, record.notes].join(' '))) chips.push(['Generic only', 'warning']);
     if (record.tier) chips.push([`Tier ${record.tier}`, 'neutral']);
     const bannerEpinephrine = bannerEpiPenIds.has(record.id) && record.planId === 'banner-ufc' && record.sourceEffective === '2026-10-01';
-    const statewideEpinephrine = record.isStatewideReference && record.id.endsWith(':statewide:formulary-11033') && record.sourceEffective === '2026-11-01';
+    const statewideEpinephrine = record.isStatewideReference && record.id.endsWith(':statewide:formulary-11033') && record.sourceEffective === '2027-01-01';
     const reviewedEpinephrineLimit = (bannerEpinephrine || statewideEpinephrine)
       && String(record.qlAmount) === '2' && String(record.qlDays) === '30';
     if (uhcReviewedPaConflicts.has(record.id) || reviewedCardPresentation(record)?.paSourceConflict) chips.push(['PA listings conflict', 'warning']);
