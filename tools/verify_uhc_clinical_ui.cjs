@@ -1428,7 +1428,18 @@ async function open(g){const content={innerHTML:'',isConnected:true},ref={innerH
  assert(!hfaCardMarkup.includes('severe milk protein allergy'));
  const xopenex=groups.flatMap(g=>g.records).find(r=>r.reviewedPresentation?.electronicVersion && r.reviewedPresentation.identityRxcui===746466);
  assert(a.recordDetails(xopenex).includes(currentElectronic) && !a.recordDetails(xopenex).includes(archivedElectronic));
- const conflicts=groups.filter(g=>g.records.some(r=>r.reviewedPresentation?.electronicStepOnly));
+ for (const [id, badge, removed, page] of [
+   ['uhc-oct-complete-3add58af2f85b58e','PA listed electronically','Step therapy',178],
+   ['uhc-oct-complete-29f25219a2efd707','Step therapy listed electronically','PA required',158]
+ ]) {
+   const group=groups.find(g=>g.records.some(r=>r.id===id));
+   const row=group.records.find(r=>r.id===id);
+   const card=a.medicationGroupCard(group), sources=a.recordDetails(row);
+   assert(card.includes('>'+badge+'<') && !card.includes('>'+removed+'<'),id);
+   assert(card.includes('>Quantity limit<') && sources.includes('Medicaid.pdf#page='+page),id);
+   assert(sources.includes('Community-Plan-Q1-2027-PDL-Updates.pdf#page=4'),id);
+ }
+ const conflicts=groups.filter(g=>g.records.some(r=>r.sourceEffective==='2026-10-01' && r.reviewedPresentation?.electronicStepOnly));
  assert.equal(conflicts.length,21);
  for(const group of conflicts){
    const row=group.records[0], presentation=row.reviewedPresentation;
