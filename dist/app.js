@@ -2008,6 +2008,7 @@
   function recordDetails(record) {
     const details = [];
     const presentation = reviewedCardPresentation(record);
+    if (record.januaryListingReview) details.push(januaryListingNote(record));
     const scope = coverageSource(record);
     if (scope) details.push(`<p>${escapeHtml(scope.description)}</p>`);
     if (record.isStatewideReference && record.id.endsWith(':statewide:formulary-9819')) {
@@ -2241,6 +2242,7 @@
           · ${escapeHtml(policy.policyCode || '')} · source effective ${escapeHtml(policy.sourceEffective)}
           · PDF pages ${Number(policy.sourcePage)}–${Number(policy.sourceLastPage)}</p>
         ${target === el.criteriaResults && policy.notes ? `<p>${escapeHtml(policy.notes)}</p>` : ''}
+        ${editionReviewNote(policy)}
         ${structuredPolicyPanel(policy)}
         ${policy.guide ? `<details class="approval-guide"><summary>PA criteria · ${escapeHtml(policy.indication || policy.name)}</summary>${approvalGuideContent(policy)}</details>` : ''}
         <p><a class="source-link" href="${escapeHtml(sourceHref(policy))}" target="_blank" rel="noopener">Open policy chapter · PDF</a> ${verifiedEditionLink(policy)}</p>
@@ -2261,6 +2263,27 @@
       <button type="button" class="text-button" data-read-criteria="${escapeHtml(policy.id)}">View clinical criteria · ${Number(policy.structuredBranchCount)} product/indication branches</button>
       <div class="structured-criteria-content" hidden></div>
     </section>`;
+  }
+
+  function editionReviewNote(source) {
+    if (source?.planId === 'banner-ufc' && (source.recordType === 'policy_index' || source.policyCode)) {
+      return '<p class="pa-condition">Banner lists pharmacy and internal criteria effective January 1, 2027. Applicability of this earlier chapter to the current request is unverified. <a href="https://www.bannerhealth.com/bhpprovider/resources/pharmacy/medicaid" target="_blank" rel="noopener">Banner pharmacy criteria index</a></p>';
+    }
+    const item = source?.editionReview;
+    if (!item) return '';
+    const page = item.first ? '#page=' + item.first : '';
+    const destination = `<a href="${escapeHtml(item.url + page)}" target="_blank" rel="noopener">${escapeHtml(item.label)}${item.code ? ' · ' + escapeHtml(item.code) + ' · pp. ' + item.first + '–' + item.last : ''}</a>`;
+    if (item.scopeVerified) return `<p>${destination} · effective ${escapeHtml(item.date)}. The Arizona product and stage criteria match the archived chapter.</p>`;
+    return `<p class="pa-condition">${destination}. ${item.first ? 'Check the requested product, indication and stage in this edition.' : 'The January match for this archived guideline is unverified.'} The transcription below is from the earlier edition.</p>`;
+  }
+
+  function januaryListingNote(record) {
+    const item = record.januaryListingReview;
+    if (!item) return '';
+    if (!item.positions.length) return `<p class="pa-condition">October 1, 2026 listing. A matching January prescribing option is unverified. <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">UHC Arizona PDL · January 1, 2027</a></p>`;
+    const positions = item.positions.map(([page, position, column, wording]) =>
+      `<p><a href="${escapeHtml(item.url)}#page=${Number(page)}" target="_blank" rel="noopener">UHC January 1, 2027 · page ${Number(page)}, position ${Number(position)}</a> · ${column === 'preferred' ? 'Preferred' : 'Nonpreferred'} · ${escapeHtml(wording)}</p>`).join('');
+    return positions + '<p>October 1, 2026 listing and previously linked criteria:</p>';
   }
 
   function verifiedEditionLink(policy, page = policy.sourcePage) {
@@ -2284,7 +2307,7 @@
       const depth = number ? Math.min(number.split('.').length - 1, 4) : 0;
       return `<p class="clinical-source-rule ${item.kind === 'connector' ? 'clinical-source-connector' : ''}" style="margin-left:${depth * .5}rem">${escapeHtml(item.displayText || item.text)}</p>`;
     }).join('');
-    return `<p>Source-transcribed clinical criteria · ${escapeHtml(policy.policyCode)} · ${escapeHtml(policy.sourceEffective)}. Clinician approval pending. Follow the product, indication and AND/OR wording below; this reference does not establish selected-plan coverage or PA status.</p>`
+    return editionReviewNote(source) + `<p>Source-transcribed clinical criteria · ${escapeHtml(policy.policyCode)} · ${escapeHtml(policy.sourceEffective)}. Clinician approval pending. Follow the product, indication and AND/OR wording below; this reference does not establish selected-plan coverage or PA status.</p>`
       + policy.branches.map((branch, i) => `<details class="clinical-source-branch result-disclosure">
         <summary>${escapeHtml([field(branch, 'Product Name'), field(branch, 'Diagnosis'), field(branch, 'Therapy Stage')].filter(Boolean).join(' · '))}</summary>
         <div class="result-disclosure-body">
@@ -2558,9 +2581,9 @@
         <p><strong>ALL of the following:</strong></p>
         <ul>${stage.all.map(clinicalRequirementItem).join('')}</ul>
       </section>`).join('');
-    if (compact) return `${(guide.pathways || guide.stages || []).some(x => x.approvalDuration) ? '' : `<p><strong>Approval duration:</strong> ${escapeHtml(guide.approvalDuration)}</p>`}${stages || pathways}`;
+    if (compact) return `${editionReviewNote(guide)}${(guide.pathways || guide.stages || []).some(x => x.approvalDuration) ? '' : `<p><strong>Approval duration:</strong> ${escapeHtml(guide.approvalDuration)}</p>`}${stages || pathways}`;
     return `
-      <p>${escapeHtml(guide.summary)}</p>
+      ${editionReviewNote(guide)}<p>${escapeHtml(guide.summary)}</p>
       ${stages ? `<p><strong>Requirements by treatment stage:</strong></p>${stages}` : `<p><strong>Qualifying pathways — any ONE:</strong></p>${pathways}`}
       ${(guide.pathways || guide.stages || []).some(x => x.approvalDuration) ? '' : `<p><strong>Approval duration:</strong> ${escapeHtml(guide.approvalDuration)}</p>`}
       <p><strong>Suggested documentation to include:</strong></p>
@@ -2683,6 +2706,7 @@
         <p><strong>${escapeHtml(policy.planId === 'ahcccs-ffs-aihp' ? 'AHCCCS statewide clinical reference' : plan?.name)}</strong>${policy.sourceEffective ? ' · source ' + escapeHtml(policy.sourceEffective) : ''}</p>
         <p>Review the applicable product and indication. This policy reference does not independently establish plan coverage or PA status.</p>
         ${policy.scope ? `<p>${escapeHtml(policy.scope)}</p>` : ''}
+        ${editionReviewNote(policy)}
         ${structuredPolicyPanel(policy)}
         <p><a class="source-link" href="${escapeHtml(sourceHref(policy))}" target="_blank" rel="noopener">PA reference · pages ${Number(policy.sourcePage)}–${Number(policy.sourceLastPage)}</a></p>
         <button type="button" class="text-button criteria-load" data-read-guideline="${escapeHtml(policy.id)}">Read full guideline text</button>
@@ -2762,6 +2786,7 @@
     // Administrative dispensing instructions are retained in the source, not clinical UI.
     const notes = (branch.notes || []).filter(item => !/^PA Team Note:/i.test(item.text));
     return `<section class="card-clinical-branch">
+      ${editionReviewNote(policy)}
       ${branchPageLink(branch, policy)}
       ${['Diagnosis', 'Therapy Stage', 'Approval Length'].filter(key => field(key)).map(key => `<p><strong>${key === 'Approval Length' ? 'Approval duration' : key === 'Therapy Stage' ? 'Treatment stage' : key}:</strong> ${escapeHtml(field(key))}</p>`).join('')}
       ${cardSourceRules(branch.criteria || [])}
@@ -3645,6 +3670,7 @@
         const scope = !source && (presentation?.scope || (group.isStatewide && mixedPlanRows.includes(record) ? planScopeLabel : ''));
         return `${label ? `<p class="coverage-product-label"><strong>${escapeHtml(label)}</strong>${productLabelLink}</p>` : ''}
           ${scope ? `<p class="pa-condition">${escapeHtml(scope)}</p>` : ''}
+          ${januaryListingNote(record)}
           ${record.baselineSource ? baselineBadgeRows(record) : `<div class="chips" aria-label="Coverage attributes${label ? ` for ${escapeHtml(label)}` : ''}">${source ? `<span class="chip neutral">${escapeHtml(source.label)}</span>` : ''}${badges}${preferredNdcs.length && record === rows[0] ? '<span class="chip positive">Preferred for listed products</span>' : ''}${step && record.step !== 'specified' ? '<span class="chip warning">Step therapy</span>' : ''}</div>`}
           ${glucoseSupply === record && glucoseDisplay.note ? `<p class="pa-condition"><strong>UHC formulary disagreement:</strong> ${escapeHtml(glucoseDisplay.note)} ${glucoseDisplay.pages.map(page => `<a class="source-link" href="${escapeHtml(sourceHref({...record, sourcePage: page}))}" target="_blank" rel="noopener">PDL p. ${page} ↗</a>`).join(' · ')}</p>` : ''}
           ${record.unverifiedPolicyCode ? `<p class="pa-condition">${presentation?.paSourceConflict ? '' : 'UHC lists PA. '}Criteria for this exact presentation are unverified.</p>` : ''}

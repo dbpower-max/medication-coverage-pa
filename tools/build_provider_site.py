@@ -1025,6 +1025,13 @@ for policy in [*data['statewidePaCriteria'], *data['policies']]:
         label, url = policy_sources[plan]
         policy['verifiedEdition'] = dict(label=label, sourceUrl=url, first=anchors[2], last=anchors[3])
 
+edition_review = json.loads((ROOT / 'audits/monthly_2027_01_01/edition-review.json').read_text())
+for policy in [*data['statewidePaCriteria'], *data['policies'], *data['statewideClinicalGuidance']]:
+    plan = policy.get('planId', 'ahcccs-ffs-aihp')
+    item = edition_review['policies'].get(plan, {}).get(policy.get('policyCode'))
+    if item:
+        label, url = policy_sources[plan]
+        policy['editionReview'] = dict(**item, label=label, url=url)
 # The Arizona rows in the Q1 notice remove one field each. The other
 # electronic restriction is separately attributed on both cards.
 uhc_january = json.loads((ROOT / 'audits/monthly_2027_01_01/uhc-notice.json').read_text())
@@ -1040,6 +1047,10 @@ for record_id, positions in confirmed.items():
             name=f'UHC Arizona Medicaid preferred drug list, page {page}, position {position}',
             sourceKind='plan_formulary', sourceUrl=uhc_january['pdl']['url'],
             sourcePage=page, sourceEffective=uhc_january['effective']))
+for record_id, positions in edition_review['listings'].items():
+    by_id[record_id]['januaryListingReview'] = dict(
+        positions=positions, url=uhc_january['pdl']['url'], effective=uhc_january['effective'])
+
 field_updates = json.loads((ROOT / 'audits/monthly_2027_01_01/uhc-field-updates.json').read_text())
 for record_id, update in field_updates.items():
     row = by_id[record_id]
