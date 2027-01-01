@@ -64,6 +64,12 @@ original={r['id']:r for r in base['medications'] if r['planId']=='uhc-community-
 for r in rows:
  for key in ['name','brand','pa','paText','preferred','coverage','qlAmount','qlDays','sourceUrl','sourcePage']:
   actual,expected=r.get(key),original[r['id']].get(key)
+  january_page = {'uhc-oct-complete-3add58af2f85b58e': 178, 'uhc-oct-complete-29f25219a2efd707': 158}.get(r['id'])
+  if january_page:
+   assert r['sourceEffective']=='2027-01-01' and r['rawRestrictions']=='Tier 1; QL'
+   assert r['step']=='not_specified' and r['pa']=='not_specified' and r['qlAmount']
+   assert all(b['role']=='global_quantity' for b in r['uhcClinicalBindings'])
+   expected = {'sourcePage': january_page, 'sourceUrl': 'https://www.uhcprovider.com/content/dam/provider/docs/public/commplan/az/pharmacy/AZ-Preferred-Drug-List-Medicaid.pdf', 'pa': 'not_specified', 'paText': ''}.get(key, expected)
   if key=='sourceUrl':actual,expected=actual.lstrip('./'),expected.lstrip('./')
   assert actual==expected,(r['id'],key)
 print('PASS: 449 UHC policies/1,438 branches source-exact; all 3,146 restricted records checked; 2,989 QL references; flags, original names/IDs and source records unchanged')

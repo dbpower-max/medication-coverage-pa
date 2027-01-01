@@ -1,0 +1,149 @@
+{
+  "pdl": {
+    "name": "uhc-provider-PDL.pdf",
+    "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/commplan/az/pharmacy/AZ-Preferred-Drug-List-Medicaid.pdf",
+    "status": "200",
+    "bytes": 8009068,
+    "sha256": "5433fa9e613cf8139a4875abb024a2a385ad74520e0ac119a95fdbc552ee9a14",
+    "prefix": "%PDF-"
+  },
+  "notice": {
+    "name": "Community-Plan-Q1-2027-PDL-Updates.pdf",
+    "url": "https://www.uhc.com/communityplan/assets/plandocuments/findadrug/Community-Plan-Q1-2027-PDL-Updates.pdf",
+    "status": "200",
+    "bytes": 263792,
+    "sha256": "00bf037fdc909f749498cac7d3fc1a48d7dccef388d629aca190fed513ea0d20",
+    "prefix": "%PDF-"
+  },
+  "electronic": {
+    "name": "JSON_Drugs_UHCCPAZ.json",
+    "url": "https://legacy.providerlookuponline.com/mrf/optumrx/drugs/2877216/JSON_Drugs_UHCCPAZ.json",
+    "status": "200",
+    "bytes": 4525672,
+    "sha256": "7193781e442c19b65e15b8d9d396e9b9c0bd3a195fcbe572b4c81cc0c994e95e",
+    "prefix": "[\r\n  "
+  },
+  "effective": "2027-01-01",
+  "entries": [
+    {
+      "id": "uhc-oct-complete-3add58af2f85b58e",
+      "sourcePosition": 3166,
+      "sourcePage": 178,
+      "printed": "azelastine hcl ophthalmic - Tier 1; QL",
+      "field": "step",
+      "notice": "We no longer require step therapy.",
+      "indication": "Ocular itching associated with allergic conjunctivitis",
+      "electronic": [
+        {
+          "row": 10021,
+          "rxnorm_id": "860805",
+          "drug_name": "azelastine hydrochloride 0.5 MG/ML Ophthalmic Solution",
+          "plans": [
+            {
+              "plan_id_type": "PLAN-ID",
+              "plan_id": "UCSAZQ3",
+              "drug_tier": "PREFERRED(29)",
+              "prior_authorization": true,
+              "step_therapy": false,
+              "quantity_limit": true,
+              "years": [
+                2027
+              ]
+            }
+          ]
+        }
+      ],
+      "presentation": {
+        "separate": true,
+        "label": "Azelastine 0.05% ophthalmic solution",
+        "dosageForm": "ophthalmic solution",
+        "note": "UHC’s electronic formulary lists PA. Its January printed row lists only a quantity limit, with no amount or interval.",
+        "sourceReferences": [
+          [
+            "UHC Arizona electronic formulary · plan year 2027 · row 10021",
+            "https://legacy.providerlookuponline.com/mrf/optumrx/drugs/2877216/JSON_Drugs_UHCCPAZ.json"
+          ]
+        ],
+        "paBadge": "PA listed electronically"
+      }
+    },
+    {
+      "id": "uhc-oct-complete-29f25219a2efd707",
+      "sourcePosition": 2730,
+      "sourcePage": 158,
+      "printed": "cinacalcet hcl - Tier 1; QL",
+      "field": "pa",
+      "notice": "We no longer require prior authorization.",
+      "indication": "Secondary hyperparathyroidism and hypercalcemia",
+      "electronic": [
+        {
+          "row": 9705,
+          "rxnorm_id": "432402",
+          "drug_name": "cinacalcet 30 MG Oral Tablet",
+          "plans": [
+            {
+              "plan_id_type": "PLAN-ID",
+              "plan_id": "UCSAZQ3",
+              "drug_tier": "PREFERRED(29)",
+              "prior_authorization": false,
+              "step_therapy": true,
+              "quantity_limit": true,
+              "years": [
+                2027
+              ]
+            }
+          ]
+        },
+        {
+          "row": 6807,
+          "rxnorm_id": "432401",
+          "drug_name": "cinacalcet 60 MG Oral Tablet",
+          "plans": [
+            {
+              "plan_id_type": "PLAN-ID",
+              "plan_id": "UCSAZQ3",
+              "drug_tier": "PREFERRED(29)",
+              "prior_authorization": false,
+              "step_therapy": true,
+              "quantity_limit": true,
+              "years": [
+                2027
+              ]
+            }
+          ]
+        },
+        {
+          "row": 6482,
+          "rxnorm_id": "432400",
+          "drug_name": "cinacalcet 90 MG Oral Tablet",
+          "plans": [
+            {
+              "plan_id_type": "PLAN-ID",
+              "plan_id": "UCSAZQ3",
+              "drug_tier": "PREFERRED(29)",
+              "prior_authorization": false,
+              "step_therapy": true,
+              "quantity_limit": true,
+              "years": [
+                2027
+              ]
+            }
+          ]
+        }
+      ],
+      "presentation": {
+        "separate": true,
+        "label": "Cinacalcet oral tablets",
+        "dosageForm": "oral tablet",
+        "note": "UHC’s electronic formulary lists step therapy. Its January printed row lists only a quantity limit, with no amount or interval.",
+        "sourceReferences": [
+          [
+            "UHC Arizona electronic formulary · plan year 2027 · row 9705, row 6807, row 6482",
+            "https://legacy.providerlookuponline.com/mrf/optumrx/drugs/2877216/JSON_Drugs_UHCCPAZ.json"
+          ]
+        ],
+        "electronicStepOnly": true
+      }
+    }
+  ]
+}

@@ -2234,7 +2234,7 @@
         ${target === el.criteriaResults && policy.notes ? `<p>${escapeHtml(policy.notes)}</p>` : ''}
         ${structuredPolicyPanel(policy)}
         ${policy.guide ? `<details class="approval-guide"><summary>PA criteria · ${escapeHtml(policy.indication || policy.name)}</summary>${approvalGuideContent(policy)}</details>` : ''}
-        <p><a class="source-link" href="${escapeHtml(sourceHref(policy))}" target="_blank" rel="noopener">Open policy chapter · PDF</a></p>
+        <p><a class="source-link" href="${escapeHtml(sourceHref(policy))}" target="_blank" rel="noopener">Open policy chapter · PDF</a> ${verifiedEditionLink(policy)}</p>
         ${policy.sourceTextUrl ? `<button type="button" class="text-button criteria-load" data-read-guideline="${escapeHtml(policy.id)}">Read full guideline text</button>` : ''}
         <pre class="guideline-verbatim" hidden></pre>
       </article>
@@ -2254,11 +2254,18 @@
     </section>`;
   }
 
+  function verifiedEditionLink(policy, page = policy.sourcePage) {
+    const edition = policy.verifiedEdition;
+    if (!edition || !Number.isInteger(page) || page < policy.sourcePage || page > policy.sourceLastPage) return '';
+    const target = edition.first + page - policy.sourcePage;
+    return `<a class="source-link" href="${escapeHtml(edition.sourceUrl)}#page=${target}" target="_blank" rel="noopener">${escapeHtml(edition.label)} · PDF page ${target}</a>`;
+  }
+
   function branchPageLink(branch, policy) {
     if (!policy?.sourceUrl || !Number.isInteger(branch.sourcePage)
         || branch.sourcePage < policy.sourcePage || branch.sourcePage > policy.sourceLastPage) return '';
     const href = policy.sourceUrl.split('#')[0] + '#page=' + branch.sourcePage;
-    return `<p><a class="source-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">Criteria source · PDF page ${branch.sourcePage}</a></p>`;
+    return `<p><a class="source-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">Criteria source · PDF page ${branch.sourcePage}</a> ${verifiedEditionLink(policy, branch.sourcePage)}</p>`;
   }
 
   function structuredCriteriaMarkup(policy, source) {
