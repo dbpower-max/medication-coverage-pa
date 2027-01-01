@@ -1854,7 +1854,7 @@
     }
     if ((record.payerPackages || record.supplyAuthorization) && record.preferred === 'not_specified') chips.push(['Preference not specified', 'neutral']);
     if (record.isStatewideReference && record.preferredPackageNdcs) chips.push(['Preferred for listed NDCs', 'positive']);
-    if (record.preferred === 'preferred') chips.push([reviewedCardPresentation(record)?.printedPreference || 'Preferred', 'positive']);
+    if (record.preferred === 'preferred') chips.push([record.packagePreference?.preferenceLabel || reviewedCardPresentation(record)?.printedPreference || 'Preferred', 'positive']);
     if (record.preferred === 'non_preferred') chips.push([reviewedCardPresentation(record)?.printedPreference || 'Nonpreferred', 'warning']);
     if (/\bbrand\s*only\b/i.test(record.brandGenericNotes || record.notes || '')) chips.push(['Brand only', 'warning']);
     if (/\bauthorized\s+generic\s+only\b/i.test([record.brandGenericNotes, record.notes].join(' '))) chips.push(['Authorized generic only', 'warning']);
@@ -1906,6 +1906,7 @@
         reviewedPresentation: paBadge ? {paBadge} : undefined,
         recordType: 'formulary', coverage: record.coverage,
         preferred: belongs('preferred') && record.preferred,
+        packagePreference: belongs('preferred') && record.packagePreference,
         pa: belongs('pa') && record.pa, step: belongs('step') && record.step,
         quantityLimited: stateLimitLabel || (belongs('quantityLimited') && record.quantityLimited),
         verifiedQuantityLabel: stateLimitLabel || retailLabel || (planFormularyLimit && display?.planDailyAndRetailLabel) || (scope === 'statewide_reference' && belongs('quantityLimited')
@@ -2077,8 +2078,14 @@
       details.push(`<p><strong>2022 plan source:</strong> <a href="${escapeHtml(baseline.url)}" target="_blank" rel="noopener">Arizona Complete Health formulary</a> · row ${Number(baseline.row)} · RxNorm ${escapeHtml(record.rxnormId)}.</p>`);
       if (record.paUncertaintyReason) details.push(`<p>${escapeHtml(record.paUncertaintyReason)}</p>`);
     }
+    if (record.packagePreference) {
+      const item = record.packagePreference;
+      const rows = item.rows.map(([row, ndc, label, status]) =>
+        `<li>Row ${Number(row)} · ${escapeHtml(ndc)} · ${escapeHtml(label)} · ${status === 'PDL' ? 'Preferred' : 'Nonpreferred'}</li>`).join('');
+      details.push(`<p>${escapeHtml(item.note)}</p><p><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">AHCCCS NDC listing · effective ${escapeHtml(item.effective)}</a> · AZM OCT 2026 NDC LISTING</p><ul>${rows}</ul>`);
+    }
     if (record.sourceUpdates?.length) details.push('<p><strong>Later applicable sources:</strong></p>' + record.sourceUpdates.map(item =>
-      `<p>${item.scope === 'statewide_reference' ? 'AHCCCS Statewide' : (item.sourceKind === 'plan_formulary' || item.sourceTitle === 'Arizona Complete Health February 2023 Complete Care PDL') ? 'Plan formulary' : 'Plan notice'} · <a href="${escapeHtml(sourceHref(item))}" target="_blank" rel="noopener">${escapeHtml(item.name)} · ${escapeHtml(item.sourceEffective)}</a>${item.paText ? ' · ' + escapeHtml(item.paText) : ''}${item.rawBenefit ? ' · ' + escapeHtml(item.rawBenefit) : ''}</p>`).join(''));
+      `<p>${item.scope === 'statewide_reference' ? 'AHCCCS Statewide' : (item.sourceKind === 'plan_formulary' || item.sourceTitle === 'Arizona Complete Health February 2023 Complete Care PDL') ? 'Plan formulary' : 'Plan notice'} · <a href="${escapeHtml(sourceHref(item))}" target="_blank" rel="noopener">${escapeHtml(item.name)} · ${escapeHtml(item.sourceEffective)}</a>${item.documentDate ? ' · issued ' + escapeHtml(item.documentDate) : ''}${item.sourceTable && item.sourceRow ? ' · table ' + Number(item.sourceTable) + ', row ' + Number(item.sourceRow) + ', column ' + Number(item.sourceColumn) : ''}${item.paText ? ' · ' + escapeHtml(item.paText) : ''}${item.rawBenefit ? ' · ' + escapeHtml(item.rawBenefit) : ''}</p>`).join(''));
     if (record.coverage === 'non_formulary' && ['ach-json-835831','ach-json-835842'].includes(record.id)) {
       details.push('<p>AHCCCS Statewide · Fee-for-service. The October 14, 2026 FFS testosterone criteria name Depo-Testosterone as preferred. Current ACC brand preference and product-specific approval criteria remain unverified. <a href="./sources/ahcccs-ffs-pa-criteria-2026-11-01.pdf#page=1785" target="_blank" rel="noopener">Statewide FFS guideline · PDF page 1785</a></p>');
     }
@@ -2163,7 +2170,7 @@
     if (record.sourceTextUrl && !record.guide) details.push(`<p><a class="source-link" href="${escapeHtml(record.sourceTextUrl)}" target="_blank" rel="noopener">Read full source text · PDF pages ${Number(record.sourcePage)}–${Number(record.sourceLastPage)}</a></p>`);
     if (record.planId === 'banner-ufc' && /ERYTHROMYCIN.*GEL/i.test(record.name)) details.push('<p>FDA lists the 63739-053-66 and 63739-053-68 erythromycin gel packages as discontinued. Exact claim eligibility is unverified.</p>');
     const sourceTitle = record.baselineSource ? 'Archived Arizona Complete Health formulary' : record.sourceTitle;
-    const sourceLabel = [sourceTitle, record.sourceEffective && `effective ${record.sourceEffective}`, record.sourcePage && `page ${record.sourcePage}`].filter(Boolean).join(' · ');
+    const sourceLabel = [sourceTitle, record.sourceEffective && `effective ${record.sourceEffective}`, record.sourcePage && `page ${record.sourcePage}`, record.isStatewideReference && record.sourceRow && `row ${record.sourceRow}`].filter(Boolean).join(' · ');
     if (!record.guide) details.push(`<a class="source-link" href="${escapeHtml(sourceHref(record))}" target="_blank" rel="noopener">${escapeHtml(sourceLabel || 'Open source')}</a>`);
     return details.join('');
   }
@@ -3643,6 +3650,7 @@
           ${gvoke ? `<p class="pa-condition"><strong>FDA-labeled presentation:</strong> ${escapeHtml(gvoke.dose)}. UHC does not specify eligible strengths. <a class="source-link" href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92385737-dbad-98c5-e053-2995a90a2805" target="_blank" rel="noopener">Drug label ↗</a></p>` : ''}
           ${presentation?.deviceSafety ? `<p class="pa-condition"><strong>Device safety:</strong> ${escapeHtml(presentation.deviceSafety.text)} <a class="source-link" href="${escapeHtml(presentation.deviceSafety.link)}" target="_blank" rel="noopener">${escapeHtml(presentation.deviceSafety.linkLabel)} ↗</a></p>` : ''}
           ${presentation?.note ? `<p class="pa-condition">${escapeHtml(presentation.note)}</p>` : ''}
+          ${record.packagePreference ? `<p class="pa-condition">${escapeHtml(record.packagePreference.note)}</p>` : ''}
           ${record.achProviderRule ? `<p class="pa-condition">${escapeHtml(record.achProviderRule.text)} <a class="source-link" href="${escapeHtml(record.achProviderRule.sourceUrl)}" target="_blank" rel="noopener">Plan PA rule ↗</a></p>` : ''}
 
           ${presentation?.deviceSourceUrl ? `<p><a class="source-link" href="${escapeHtml(presentation.deviceSourceUrl)}" target="_blank" rel="noopener">Device reference ↗</a></p>` : ''}
