@@ -2615,6 +2615,9 @@
       if (!namedPolicyCache.has(key)) {
         const policies = (statewide ? state.data.statewidePaCriteria || [] : state.data.policies || []).filter(policy => {
           if (policy.planId !== scope || policy.recordType !== 'policy_index' || !policy.sourceTextUrl) return false;
+          // The January index has no matching current chapter for these
+          // historical aliases. Avoid reviving them through a name-only lookup.
+          if (policy.planId === 'uhc-community-az' && policy.editionReview && !policy.editionReview.first) return false;
           if ((policy.searchAliases || []).some(alias => normalize(alias) === identity)) return true;
           // This field contains the extracted original Product Name headings,
           // not medications mentioned as prior trials in clinical prose.
@@ -3670,7 +3673,7 @@
         const scope = !source && (presentation?.scope || (group.isStatewide && mixedPlanRows.includes(record) ? planScopeLabel : ''));
         return `${label ? `<p class="coverage-product-label"><strong>${escapeHtml(label)}</strong>${productLabelLink}</p>` : ''}
           ${scope ? `<p class="pa-condition">${escapeHtml(scope)}</p>` : ''}
-          ${januaryListingNote(record)}
+          ${record.januaryListingReview ? januaryListingNote(record) : ''}
           ${record.baselineSource ? baselineBadgeRows(record) : `<div class="chips" aria-label="Coverage attributes${label ? ` for ${escapeHtml(label)}` : ''}">${source ? `<span class="chip neutral">${escapeHtml(source.label)}</span>` : ''}${badges}${preferredNdcs.length && record === rows[0] ? '<span class="chip positive">Preferred for listed products</span>' : ''}${step && record.step !== 'specified' ? '<span class="chip warning">Step therapy</span>' : ''}</div>`}
           ${glucoseSupply === record && glucoseDisplay.note ? `<p class="pa-condition"><strong>UHC formulary disagreement:</strong> ${escapeHtml(glucoseDisplay.note)} ${glucoseDisplay.pages.map(page => `<a class="source-link" href="${escapeHtml(sourceHref({...record, sourcePage: page}))}" target="_blank" rel="noopener">PDL p. ${page} ↗</a>`).join(' · ')}</p>` : ''}
           ${record.unverifiedPolicyCode ? `<p class="pa-condition">${presentation?.paSourceConflict ? '' : 'UHC lists PA. '}Criteria for this exact presentation are unverified.</p>` : ''}

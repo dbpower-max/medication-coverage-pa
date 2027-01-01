@@ -1025,6 +1025,14 @@ for policy in [*data['statewidePaCriteria'], *data['policies']]:
         label, url = policy_sources[plan]
         policy['verifiedEdition'] = dict(label=label, sourceUrl=url, first=anchors[2], last=anchors[3])
 
+data['meta']['asOf'] = '2027-01-01'
+for plan in data['plans']:
+    if plan['id'] == 'uhc-community-az':
+        plan['effective'] = 'January 2027 PDL review · dated policy sources'
+        plan['detail'] = 'The Arizona provider PDL is effective January 1, 2027. See Sources for dated printed rows, electronic flags, and prescribing options still under review.'
+    elif plan['id'] == 'banner-ufc':
+        plan['effective'] = 'October 2026 formulary · January 2027 criteria listed'
+        plan['detail'] = 'Banner lists PA and internal criteria effective January 1, 2027. Current chapter verification is pending. Source entries identify the edition reviewed.'
 edition_review = json.loads((ROOT / 'audits/monthly_2027_01_01/edition-review.json').read_text())
 for policy in [*data['statewidePaCriteria'], *data['policies'], *data['statewideClinicalGuidance']]:
     plan = policy.get('planId', 'ahcccs-ffs-aihp')
