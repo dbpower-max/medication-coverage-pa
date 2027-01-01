@@ -993,6 +993,56 @@ def visit(value):
     elif isinstance(value, list):
         for item in value:
             visit(item)
+# A page offset is valid only for chapters with the same identifier, title
+# and normalized text on every corresponding physical page.
+policy_positions = json.loads((ROOT / 'audits/monthly_2027_01_01/verified-policy-pages.json').read_text())
+policy_sources = {
+    'ahcccs-ffs-aihp': ('AHCCCS fee-for-service criteria · January 1, 2027',
+                        'https://www.azahcccs.gov/Resources/Downloads/PharmacyUpdates/2026/AZMFileseff010127AllGuidelines.pdf'),
+    'uhc-community-az': ('UHC Arizona clinical pharmacy guidelines · checked January 1, 2027',
+                         'https://www.uhcprovider.com/content/dam/provider/docs/public/commplan/az/pharmacy/AZ-Clinical-Pharmacy.pdf'),
+}
+for policy in [*data['statewidePaCriteria'], *data['policies']]:
+    plan = policy['planId']
+    anchors = policy_positions.get(plan, {}).get(policy.get('policyCode'))
+    if anchors and anchors[:2] == [policy.get('sourcePage'), policy.get('sourceLastPage')]:
+        label, url = policy_sources[plan]
+        policy['verifiedEdition'] = dict(label=label, sourceUrl=url, first=anchors[2], last=anchors[3])
+
+# The Arizona rows in the Q1 notice remove one field each. The other
+# electronic restriction is separately attributed on both cards.
+uhc_january = json.loads((ROOT / 'audits/monthly_2027_01_01/uhc-notice.json').read_text())
+by_id = {row['id']: row for row in data['medications'] if row['planId'] == 'uhc-community-az'}
+# Keep the dated source for previously reviewed clinical claims. Link every
+# January position when all printed variants match their original class,
+# product, preference, tier and restriction text.
+confirmed = json.loads((ROOT / 'audits/monthly_2027_01_01/uhc-confirmed-rows.json').read_text())
+for record_id, positions in confirmed.items():
+    record = by_id[record_id]
+    for page, position in positions:
+        record.setdefault('sourceUpdates', []).append(dict(
+            name=f'UHC Arizona Medicaid preferred drug list, page {page}, position {position}',
+            sourceKind='plan_formulary', sourceUrl=uhc_january['pdl']['url'],
+            sourcePage=page, sourceEffective=uhc_january['effective']))
+for entry in uhc_january['entries']:
+    row = by_id[entry['id']]
+    assert row['sourceEffective'] == '2026-10-01' and row['tier'] == '1' and row['preferred'] == 'preferred'
+    field = entry['field']
+    assert row[field] == ('required' if field == 'pa' else 'specified')
+    row[field] = 'not_specified'
+    row[field + 'Text'] = ''
+    row.update(sourceEffective=uhc_january['effective'], sourcePage=entry['sourcePage'],
+               sourcePages=[entry['sourcePage']], sourcePositionIds=[entry['sourcePosition']],
+               sourceTitle='UnitedHealthcare Community Plan Arizona January 2027 Preferred Drug List',
+               sourceUrl=uhc_january['pdl']['url'], rawRestrictions='Tier 1; QL',
+               notes=entry['printed'], reviewedPresentation=entry['presentation'])
+    row['sourceUpdates'] = [dict(name='UHC Q1 2027 PDL updates, Arizona · page 4',
+                                 sourceUrl=uhc_january['notice']['url'] + '#page=4',
+                                 sourceEffective=uhc_january['effective'],
+                                 rawBenefit=entry['indication'] + '. ' + entry['notice'])]
+    if field == 'pa':
+        row['uhcClinicalBindings'] = [binding for binding in row['uhcClinicalBindings']
+                                      if not binding['policyId'].endswith('gl-722191')]
 visit(data)
 for plan, url in data["planDataFiles"].items():
     path = urlsplit(url).path.lstrip("/").removeprefix("./")
