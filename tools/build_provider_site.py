@@ -1024,6 +1024,17 @@ for record_id, positions in confirmed.items():
             name=f'UHC Arizona Medicaid preferred drug list, page {page}, position {position}',
             sourceKind='plan_formulary', sourceUrl=uhc_january['pdl']['url'],
             sourcePage=page, sourceEffective=uhc_january['effective']))
+field_updates = json.loads((ROOT / 'audits/monthly_2027_01_01/uhc-field-updates.json').read_text())
+for record_id, update in field_updates.items():
+    row = by_id[record_id]
+    previous, current = update['old'], update['new']
+    assert row['rawRestrictions'] == previous['flags'] and row['preferred'] == current['column']
+    assert row[update['field']] != update['value']
+    row[update['field']] = update['value']
+    row.setdefault('sourceUpdates', []).append(dict(
+        name=f"UHC Arizona Medicaid preferred drug list, page {current['page']}, position {current['position']}",
+        sourceKind='plan_formulary', sourceUrl=uhc_january['pdl']['url'],
+        sourcePage=current['page'], sourceEffective=uhc_january['effective'], rawBenefit=current['original']))
 for entry in uhc_january['entries']:
     row = by_id[entry['id']]
     assert row['sourceEffective'] == '2026-10-01' and row['tier'] == '1' and row['preferred'] == 'preferred'
