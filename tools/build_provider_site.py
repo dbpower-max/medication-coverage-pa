@@ -993,12 +993,28 @@ def visit(value):
     elif isinstance(value, list):
         for item in value:
             visit(item)
+package_source = json.loads((ROOT / 'audits/monthly_2027_01_01/package-preference.json').read_text())
+package_entries = package_source['entries']
+matched_packages = set()
+for row in [*data['medications'], *data['statewideDrugList']]:
+    if row['id'] not in package_entries:
+        continue
+    entry = package_entries[row['id']]
+    row['packagePreference'] = dict(**entry, url=package_source['url'], effective='2027-01-01')
+    if entry['preferenceLabel'] == 'Plan preference unverified':
+        row['preferred'] = 'not_specified'
+        row['preferenceUncertaintyReason'] = entry['note']
+        row['benefitSources']['preferred'] = 'unresolved'
+        row['auditScope'] = 'mixed_sources'
+    matched_packages.add(row['id'])
+assert matched_packages == set(package_entries)
+
 # A page offset is valid only for chapters with the same identifier, title
 # and normalized text on every corresponding physical page.
 policy_positions = json.loads((ROOT / 'audits/monthly_2027_01_01/verified-policy-pages.json').read_text())
 policy_sources = {
     'ahcccs-ffs-aihp': ('AHCCCS fee-for-service criteria · January 1, 2027',
-                        'https://www.azahcccs.gov/Resources/Downloads/PharmacyUpdates/2026/AZMFileseff010127AllGuidelines.pdf'),
+                        'https://www.azahcccs.gov/Resources/Downloads/PharmacyUpdates/2027/AZMFileseff010127AllGuidelines.pdf'),
     'uhc-community-az': ('UHC Arizona clinical pharmacy guidelines · checked January 1, 2027',
                          'https://www.uhcprovider.com/content/dam/provider/docs/public/commplan/az/pharmacy/AZ-Clinical-Pharmacy.pdf'),
 }
