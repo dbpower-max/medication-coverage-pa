@@ -1004,6 +1004,8 @@ for row in [*data['medications'], *data['statewideDrugList']]:
     if entry['preferenceLabel'] == 'Plan preference unverified':
         row['preferred'] = 'not_specified'
         row['preferenceUncertaintyReason'] = entry['note']
+        row['benefitSources']['preferred'] = 'unresolved'
+        row['auditScope'] = 'mixed_sources'
     matched_packages.add(row['id'])
 assert matched_packages == set(package_entries)
 

@@ -2082,7 +2082,9 @@
       const item = record.packagePreference;
       const rows = item.rows.map(([row, ndc, label, status]) =>
         `<li>Row ${Number(row)} · ${escapeHtml(ndc)} · ${escapeHtml(label)} · ${status === 'PDL' ? 'Preferred' : 'Nonpreferred'}</li>`).join('');
-      details.push(`<p>${escapeHtml(item.note)}</p><p><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">AHCCCS NDC listing · effective ${escapeHtml(item.effective)}</a> · AZM OCT 2026 NDC LISTING</p><ul>${rows}</ul>`);
+      const notice = record.planId === 'az-complete-health' && !record.isStatewideReference
+        ? '<p><a href="https://www.azcompletehealth.com/newsroom/FU012027.html" target="_blank" rel="noopener">Arizona Complete Health formulary notice · issued December 1, 2026 · effective January 1, 2027</a></p>' : '';
+      details.push(`<p>${escapeHtml(item.note)}</p>${notice}<p><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">AHCCCS NDC listing · effective ${escapeHtml(item.effective)}</a> · AZM OCT 2026 NDC LISTING</p><ul>${rows}</ul>`);
     }
     if (record.sourceUpdates?.length) details.push('<p><strong>Later applicable sources:</strong></p>' + record.sourceUpdates.map(item =>
       `<p>${item.scope === 'statewide_reference' ? 'AHCCCS Statewide' : (item.sourceKind === 'plan_formulary' || item.sourceTitle === 'Arizona Complete Health February 2023 Complete Care PDL') ? 'Plan formulary' : 'Plan notice'} · <a href="${escapeHtml(sourceHref(item))}" target="_blank" rel="noopener">${escapeHtml(item.name)} · ${escapeHtml(item.sourceEffective)}</a>${item.documentDate ? ' · issued ' + escapeHtml(item.documentDate) : ''}${item.sourceTable && item.sourceRow ? ' · table ' + Number(item.sourceTable) + ', row ' + Number(item.sourceRow) + ', column ' + Number(item.sourceColumn) : ''}${item.paText ? ' · ' + escapeHtml(item.paText) : ''}${item.rawBenefit ? ' · ' + escapeHtml(item.rawBenefit) : ''}</p>`).join(''));
